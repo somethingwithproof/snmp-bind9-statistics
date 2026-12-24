@@ -106,7 +106,9 @@ lib/SNMP/BIND9/I18n/zh_CN.pm
 lib/SNMP/BIND9/I18n/zh_TW.pm
 lib/SNMP/BIND9/I18n/zu_ZA.pm
 lib/SNMP/BIND9/Statistics.pm
-t/integration/01_stats_agent_integration.t
+t/integration/01_script.t
+t/integration/02_snmp.t
+t/named.stats
 t/unit/01_statistics.t
 t/unit/02_agent.t
 t/unit/03_i18n.t

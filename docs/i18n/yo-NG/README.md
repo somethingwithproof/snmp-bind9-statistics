@@ -24,28 +24,21 @@ SNMP BIND9 Statistics jẹ́ irinṣẹ́ kan tí ó so àlàfo láàárín àw�
 - 📊 **Ìkójọpọ̀ Ìṣirò Kíkún**
   - Àwọn irú ìbéèrè (A, AAAA, MX, PTR, TXT, àti bẹ́ẹ̀ bẹ́ẹ̀ lọ)
   - Àwọn kóòdù ìdáhùn àti ìwọ̀n àṣìṣe
-  - Àwọn ìpín ìbámupọ̀/ìpàdánù ìpamọ́-ìgbà-díẹ̀
-  - Àwọn ìṣirò ìgbéjáde agbègbè
   - Àwọn òṣùwọ̀n ìṣiṣẹ́ olùtúmọ̀
 
 - 🔄 **Ìbéèrè Olóye**
   - Àwọn àlàfo àkókò ìbéèrè tí a lè ṣètò
   - Ètò ìpamọ́-ìgbà-díẹ̀ láti dín ẹrù ètò kù
   - Agbára ìsọdọ̀tun pẹ̀lú ipá
-  - Ìṣàkóso aládàáṣe fún yíyípo fáìlì ìṣirò
 
 - 🛡️ **Ṣetán fún Ilé-iṣẹ́ Ńlá**
   - Àtìlẹ́yìn SNMP v2c
-  - Ìtọ́kasí OID àdáni
   - Ìṣàkóso àṣìṣe kíkún
   - Ìkọsílẹ̀ àkọsílẹ̀ kíkún pẹ̀lú Log4perl
   - Ìṣàkóso àmì ìfiranṣẹ́ fún pípa ètò ní ìrọ̀rùn
 
 - 🔧 **Ìṣètò Tí Ó Rọrùn Láti Yí Padà**
   - Àwọn fáìlì ìṣètò tí ó dá lórí INI
-  - Àtìlẹ́yìn àwọn oníyàtọ̀ àyíká
-  - Àwọn àyípadà pàrámítà láìnì àṣẹ
-  - Àtìlẹ́yìn fún ọ̀pọ̀lọpọ̀ ẹ̀dà BIND9
 
 ## 📋 Àwọn Ohun Tí A Nílò
 
@@ -61,7 +54,6 @@ SNMP BIND9 Statistics jẹ́ irinṣẹ́ kan tí ó so àlàfo láàárín àw�
 ```bash
 # Required modules
 Config::IniFiles
-Net::SNMP
 File::Slurp
 Log::Log4perl
 FindBin
@@ -71,7 +63,6 @@ POSIX
 
 # Test modules (for development)
 Test::More
-Test::Warn
 File::Temp
 ```
 
@@ -85,10 +76,13 @@ git clone https://github.com/somethingwithproof/snmp-bind9-statistics.git
 cd snmp-bind9-statistics
 
 # Install Perl dependencies using CPAN
-cpan Config::IniFiles Net::SNMP File::Slurp Log::Log4perl
+cpan Config::IniFiles File::Slurp Log::Log4perl
 
 # Or using cpanm (recommended)
-cpanm Config::IniFiles Net::SNMP File::Slurp Log::Log4perl
+cpanm Config::IniFiles File::Slurp Log::Log4perl
+
+# Install net-snmp, for example on Debian and Ubuntu
+sudo apt install snmpd snmp
 
 # Make the script executable
 chmod +x bin/snmp_bind9_stats.pl
@@ -118,18 +112,11 @@ rndc_command = rndc stats
 # Logging level (DEBUG, INFO, WARN, ERROR)
 log_level = INFO
 
+# Log file. Without it, messages are only shown when run in a terminal.
+log_file = /var/log/bind9-snmp.log
+
 # Statistics polling interval in seconds
 poll_interval = 300
-
-[snmp]
-# SNMP community string
-community = public
-
-# SNMP listening port
-port = 161
-
-# Agent bind address (0.0.0.0 for all interfaces)
-agent_addr = 0.0.0.0
 ```
 
 ## 🚀 Ìlò
@@ -159,41 +146,24 @@ agent_addr = 0.0.0.0
 
 ### Ṣíṣiṣẹ́ Gẹ́gẹ́ bí Iṣẹ́ Ètò
 
-#### Iṣẹ́ Systemd
-
-Ṣẹ̀dá `/etc/systemd/system/bind9-snmp.service`:
-
-```ini
-[Unit]
-Description=SNMP BIND9 Statistics Agent
-After=network.target named.service
-
-[Service]
-Type=simple
-User=bind
-ExecStart=/usr/local/bin/snmp_bind9_stats.pl --config=/etc/bind9-snmp/config.ini
-Restart=on-failure
-RestartSec=10
-
-[Install]
-WantedBy=multi-user.target
-```
-
-Tan iṣẹ́ náà kí o sì bẹ̀rẹ̀ rẹ̀:
-
 ```bash
-sudo systemctl daemon-reload
-sudo systemctl enable bind9-snmp
-sudo systemctl start bind9-snmp
-```
+# net-snmp's snmpd starts the script and answers SNMP requests for it.
+# Add this line to /etc/snmp/snmpd.conf, with your own paths:
+#
+#   pass_persist .1.3.6.1.4.1.99999.1 /usr/bin/env LC_ALL=C /usr/local/bin/snmp_bind9_stats.pl --config=/etc/bind9-snmp/config.ini
+#
+# The community, address and access rules are set in the same file. On Debian and
+# Ubuntu the community "public" only sees the system group, so also add:
+#
+#   view systemonly included .1.3.6.1.4.1.99999.1
+sudo systemctl restart snmpd
 
-#### Ìwé-àṣẹ Init.d (Àwọn Ètò Àtijọ́)
+# The user snmpd runs as (Debian-snmp on Debian and Ubuntu) must be able to run
+# the rndc command, read the statistics file and write the log file.
+sudo -u Debian-snmp rndc stats
 
-```bash
-sudo cp contrib/init.d/bind9-snmp /etc/init.d/
-sudo chmod +x /etc/init.d/bind9-snmp
-sudo update-rc.d bind9-snmp defaults
-sudo service bind9-snmp start
+# BIND adds to the statistics file on every poll and never shortens it.
+# Rotate it, for example with logrotate.
 ```
 
 ## 📊 Ìtọ́kasí OID SNMP
@@ -227,7 +197,7 @@ Resolver Statistics (1.3.6.1.4.1.99999.1.3.*)
 ├── .1 = IPv4_queries_sent
 ├── .2 = IPv6_queries_sent
 ├── .3 = query_timeouts
-├── .4 = query_errors
+├── .4 = other_errors_received
 └── .5 = EDNS0_query_failures
 ```
 
@@ -262,7 +232,7 @@ prove -v t/unit/*.t
 ### Àwọn Ìdánwò Ìṣọ̀kan
 
 ```bash
-# Requires running BIND9 instance
+# Uses snmpd, snmpget and snmpwalk when they are installed
 prove -r t/integration
 
 # Test SNMP functionality
@@ -276,7 +246,7 @@ perl t/integration/02_snmp.t
 perl -I lib -MData::Dumper -e 'use SNMP::BIND9::Statistics; my $s = SNMP::BIND9::Statistics->new(); print Dumper($s->get_all_stats());'
 
 # Test SNMP agent
-snmpwalk -v2c -c public localhost:161 1.3.6.1.4.1.99999.1
+snmpwalk -v2c -c public localhost 1.3.6.1.4.1.99999.1
 ```
 
 ## 🔍 Ìṣọ̀kan Ìṣàbójútó
@@ -306,17 +276,7 @@ Lo sẹ́ńsọ̀ SNMP Custom Advanced pẹ̀lú àwọn OID tí a pèsè
    sudo chown bind:bind /var/cache/bind/named.stats
    ```
 
-2. **Èbúté SNMP Ti Wà Ní Ìlò Tẹ́lẹ̀**
-
-   ```bash
-   # Ṣàyẹ̀wò ohun tí ó ń lo èbúté 161
-   sudo netstat -tulpn | grep 161
-
-   # Lo èbúté mìíràn nínú ìṣètò
-   port = 1161
-   ```
-
-3. **Àṣẹ rndc Kùnà**
+2. **Àṣẹ rndc Kùnà**
 
    ```bash
    # Dán rndc wò pẹ̀lú ọwọ́
@@ -326,20 +286,11 @@ Lo sẹ́ńsọ̀ SNMP Custom Advanced pẹ̀lú àwọn OID tí a pèsè
    rndc-confgen -a
    ```
 
-4. **Kò Sí Àwọn Ìṣirò Tí A Ṣẹ̀dá**
-
-   ```bash
-   # Tan àwọn ìṣirò nínú named.conf
-   statistics-channels {
-       inet 127.0.0.1 port 8053 allow { 127.0.0.1; };
-   };
-   ```
-
 ### Ipò Àyẹ̀wò Àṣìṣe
 
 ```bash
 # Run with debug logging
-perl bin/snmp_bind9_stats.pl --config=config.ini 2>&1 | tee debug.log
+printf 'get\n.1.3.6.1.4.1.99999.1.1.1\n' | perl bin/snmp_bind9_stats.pl --config=config.ini
 
 # Check log output
 tail -f /var/log/bind9-snmp.log
@@ -367,7 +318,7 @@ A gbà àwọn ìkópa tọwọ́tẹsẹ̀! Jọ̀wọ́ ní òmìnira láti fi
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Warn Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage
 
 # Run full test suite
 make test
@@ -399,13 +350,12 @@ Jọ̀wọ́ wo [Ìlànà Ààbò](../../../SECURITY.md) wa fún àwọn àlày�
 ## 📚 Àwọn Ohun Èlò Ìtọ́kasí
 
 - [Ìwé Ìtọ́kasí BIND9](https://bind9.readthedocs.io/)
-- [Ìwé Ìtọ́kasí Net::SNMP](https://metacpan.org/pod/Net::SNMP)
+- [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [Ìforúkọsílẹ̀ OID SNMP](http://www.oid-info.com/)
 - [Wiki Iṣẹ́ Àkànṣe](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Ètò Ọjọ́ Iwájú
 
-- [ ] Àtìlẹ́yìn SNMP v3 pẹ̀lú ìdánimọ̀
 - [ ] Àyípadà olùgbéjáde Prometheus
 - [ ] Pátákó ìṣirò orí wẹ́ẹ̀bù
 - [ ] Àtìlẹ́yìn àpótí Docker

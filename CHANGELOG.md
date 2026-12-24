@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- Statistics are read from the format BIND 9 writes. Every value was 0 before.
+- Requests are answered: `snmpd` runs the script through `pass_persist`. The
+  previous agent never replied to SNMP requests.
+- When BIND gives no statistics, there is no value instead of 0.
+- Only the end of the statistics file is read, because BIND never shortens it.
+
+### Changed
+- The community, port and access rules now belong in `snmpd.conf`. The `[snmp]`
+  section of `config.ini` is ignored.
+- Log messages go to the new `log_file` setting.
+- The script no longer runs as its own service. When upgrading, stop and disable
+  the `bind9-snmp` service before you restart `snmpd`.
+- `Net::SNMP` is no longer needed.
+- OID `.3.4` reports BIND's "other errors received" counter.
+
 ## [1.0.0] - 2025-10-04
 
 ### Added

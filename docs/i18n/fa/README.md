@@ -24,28 +24,21 @@ SNMP BIND9 Statistics ابزاری است که شکاف میان آمارهای 
 - 📊 **جمع‌آوری جامع آمار**
   - انواع پرس‌وجوها (A، AAAA، MX، PTR، TXT و غیره)
   - کدهای پاسخ و نرخ خطاها
-  - نسبت موفقیت/عدم موفقیت کش
-  - آمار انتقال ناحیه
   - معیارهای کارایی حل‌کننده (Resolver)
 
 - 🔄 **پرس‌وجوی دوره‌ای هوشمند**
   - بازه‌های پرس‌وجوی دوره‌ای قابل پیکربندی
   - سازوکار کش برای کاهش بار سیستم
   - قابلیت بازخوانی اجباری
-  - مدیریت خودکار چرخش فایل آمار
 
 - 🛡️ **آماده برای محیط‌های سازمانی**
   - پشتیبانی از SNMP v2c
-  - نگاشت سفارشی OID
   - مدیریت جامع خطا
   - ثبت وقایع دقیق با Log4perl
   - مدیریت سیگنال برای خاموش شدن ایمن
 
 - 🔧 **پیکربندی منعطف**
   - فایل‌های پیکربندی مبتنی بر INI
-  - پشتیبانی از متغیرهای محیطی
-  - بازنویسی تنظیمات از طریق پارامترهای خط فرمان
-  - پشتیبانی از چندین نمونه BIND9
 
 ## 📋 پیش‌نیازها
 
@@ -61,7 +54,6 @@ SNMP BIND9 Statistics ابزاری است که شکاف میان آمارهای 
 ```bash
 # Required modules
 Config::IniFiles
-Net::SNMP
 File::Slurp
 Log::Log4perl
 FindBin
@@ -71,7 +63,6 @@ POSIX
 
 # Test modules (for development)
 Test::More
-Test::Warn
 File::Temp
 ```
 
@@ -85,10 +76,13 @@ git clone https://github.com/somethingwithproof/snmp-bind9-statistics.git
 cd snmp-bind9-statistics
 
 # Install Perl dependencies using CPAN
-cpan Config::IniFiles Net::SNMP File::Slurp Log::Log4perl
+cpan Config::IniFiles File::Slurp Log::Log4perl
 
 # Or using cpanm (recommended)
-cpanm Config::IniFiles Net::SNMP File::Slurp Log::Log4perl
+cpanm Config::IniFiles File::Slurp Log::Log4perl
+
+# Install net-snmp, for example on Debian and Ubuntu
+sudo apt install snmpd snmp
 
 # Make the script executable
 chmod +x bin/snmp_bind9_stats.pl
@@ -118,18 +112,11 @@ rndc_command = rndc stats
 # Logging level (DEBUG, INFO, WARN, ERROR)
 log_level = INFO
 
+# Log file. Without it, messages are only shown when run in a terminal.
+log_file = /var/log/bind9-snmp.log
+
 # Statistics polling interval in seconds
 poll_interval = 300
-
-[snmp]
-# SNMP community string
-community = public
-
-# SNMP listening port
-port = 161
-
-# Agent bind address (0.0.0.0 for all interfaces)
-agent_addr = 0.0.0.0
 ```
 
 ## 🚀 نحوه استفاده
@@ -159,41 +146,24 @@ agent_addr = 0.0.0.0
 
 ### اجرا به‌صورت سرویس
 
-#### سرویس Systemd
-
-فایل `/etc/systemd/system/bind9-snmp.service` را ایجاد کنید:
-
-```ini
-[Unit]
-Description=SNMP BIND9 Statistics Agent
-After=network.target named.service
-
-[Service]
-Type=simple
-User=bind
-ExecStart=/usr/local/bin/snmp_bind9_stats.pl --config=/etc/bind9-snmp/config.ini
-Restart=on-failure
-RestartSec=10
-
-[Install]
-WantedBy=multi-user.target
-```
-
-سرویس را فعال و راه‌اندازی کنید:
-
 ```bash
-sudo systemctl daemon-reload
-sudo systemctl enable bind9-snmp
-sudo systemctl start bind9-snmp
-```
+# net-snmp's snmpd starts the script and answers SNMP requests for it.
+# Add this line to /etc/snmp/snmpd.conf, with your own paths:
+#
+#   pass_persist .1.3.6.1.4.1.99999.1 /usr/bin/env LC_ALL=C /usr/local/bin/snmp_bind9_stats.pl --config=/etc/bind9-snmp/config.ini
+#
+# The community, address and access rules are set in the same file. On Debian and
+# Ubuntu the community "public" only sees the system group, so also add:
+#
+#   view systemonly included .1.3.6.1.4.1.99999.1
+sudo systemctl restart snmpd
 
-#### اسکریپت Init.d (سیستم‌های قدیمی)
+# The user snmpd runs as (Debian-snmp on Debian and Ubuntu) must be able to run
+# the rndc command, read the statistics file and write the log file.
+sudo -u Debian-snmp rndc stats
 
-```bash
-sudo cp contrib/init.d/bind9-snmp /etc/init.d/
-sudo chmod +x /etc/init.d/bind9-snmp
-sudo update-rc.d bind9-snmp defaults
-sudo service bind9-snmp start
+# BIND adds to the statistics file on every poll and never shortens it.
+# Rotate it, for example with logrotate.
 ```
 
 ## 📊 نگاشت OID در SNMP
@@ -227,7 +197,7 @@ Resolver Statistics (1.3.6.1.4.1.99999.1.3.*)
 ├── .1 = IPv4_queries_sent
 ├── .2 = IPv6_queries_sent
 ├── .3 = query_timeouts
-├── .4 = query_errors
+├── .4 = other_errors_received
 └── .5 = EDNS0_query_failures
 ```
 
@@ -262,7 +232,7 @@ prove -v t/unit/*.t
 ### آزمون‌های یکپارچه‌سازی
 
 ```bash
-# Requires running BIND9 instance
+# Uses snmpd, snmpget and snmpwalk when they are installed
 prove -r t/integration
 
 # Test SNMP functionality
@@ -276,7 +246,7 @@ perl t/integration/02_snmp.t
 perl -I lib -MData::Dumper -e 'use SNMP::BIND9::Statistics; my $s = SNMP::BIND9::Statistics->new(); print Dumper($s->get_all_stats());'
 
 # Test SNMP agent
-snmpwalk -v2c -c public localhost:161 1.3.6.1.4.1.99999.1
+snmpwalk -v2c -c public localhost 1.3.6.1.4.1.99999.1
 ```
 
 ## 🔍 یکپارچه‌سازی با سامانه‌های پایش
@@ -306,17 +276,7 @@ check_snmp -H localhost -C public -o 1.3.6.1.4.1.99999.1.2.5 -w 100 -c 200
    sudo chown bind:bind /var/cache/bind/named.stats
    ```
 
-2. **اشغال بودن پورت SNMP**
-
-   ```bash
-   # بررسی پردازه‌ای که از پورت 161 استفاده می‌کند
-   sudo netstat -tulpn | grep 161
-
-   # استفاده از پورت جایگزین در پیکربندی
-   port = 1161
-   ```
-
-3. **خطا در دستور rndc**
+2. **خطا در دستور rndc**
 
    ```bash
    # آزمایش دستی rndc
@@ -326,20 +286,11 @@ check_snmp -H localhost -C public -o 1.3.6.1.4.1.99999.1.2.5 -w 100 -c 200
    rndc-confgen -a
    ```
 
-4. **تولید نشدن آمار**
-
-   ```bash
-   # فعال‌سازی آمار در named.conf
-   statistics-channels {
-       inet 127.0.0.1 port 8053 allow { 127.0.0.1; };
-   };
-   ```
-
 ### حالت اشکال‌زدایی
 
 ```bash
 # Run with debug logging
-perl bin/snmp_bind9_stats.pl --config=config.ini 2>&1 | tee debug.log
+printf 'get\n.1.3.6.1.4.1.99999.1.1.1\n' | perl bin/snmp_bind9_stats.pl --config=config.ini
 
 # Check log output
 tail -f /var/log/bind9-snmp.log
@@ -367,7 +318,7 @@ tail -f /var/log/bind9-snmp.log
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Warn Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage
 
 # Run full test suite
 make test
@@ -399,13 +350,12 @@ cover -test
 ## 📚 منابع
 
 - [مستندات BIND9](https://bind9.readthedocs.io/)
-- [مستندات Net::SNMP](https://metacpan.org/pod/Net::SNMP)
+- [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [رجیستری SNMP OID](http://www.oid-info.com/)
 - [ویکی پروژه](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ نقشه راه
 
-- [ ] پشتیبانی از SNMP v3 همراه با احراز هویت
 - [ ] جایگزین صادرکننده Prometheus
 - [ ] داشبورد وب برای نمایش آمار
 - [ ] پشتیبانی از کانتینر Docker

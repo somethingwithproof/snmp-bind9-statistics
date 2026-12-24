@@ -24,28 +24,21 @@ SNMP BIND9 Statistics to narzędzie łączące wbudowane statystyki BIND9 z infr
 - 📊 **Kompleksowe zbieranie statystyk**
   - Typy zapytań (A, AAAA, MX, PTR, TXT itd.)
   - Kody odpowiedzi i wskaźniki błędów
-  - Współczynniki trafień i chybień pamięci podręcznej
-  - Statystyki transferu stref
   - Metryki wydajności resolvera
 
 - 🔄 **Inteligentne odpytywanie**
   - Konfigurowalne interwały odpytywania
   - Mechanizm buforowania zmniejszający obciążenie systemu
   - Możliwość wymuszenia odświeżenia
-  - Automatyczna obsługa rotacji plików statystyk
 
 - 🛡️ **Gotowość do zastosowań produkcyjnych**
   - Obsługa SNMP v2c
-  - Niestandardowe mapowanie OID
   - Kompleksowa obsługa błędów
   - Szczegółowe logowanie z wykorzystaniem Log4perl
   - Obsługa sygnałów w celu bezpiecznego zamykania
 
 - 🔧 **Elastyczna konfiguracja**
   - Pliki konfiguracyjne w formacie INI
-  - Obsługa zmiennych środowiskowych
-  - Nadpisywanie parametrów z wiersza poleceń
-  - Obsługa wielu instancji BIND9
 
 ## 📋 Wymagania
 
@@ -61,7 +54,6 @@ SNMP BIND9 Statistics to narzędzie łączące wbudowane statystyki BIND9 z infr
 ```bash
 # Required modules
 Config::IniFiles
-Net::SNMP
 File::Slurp
 Log::Log4perl
 FindBin
@@ -71,7 +63,6 @@ POSIX
 
 # Test modules (for development)
 Test::More
-Test::Warn
 File::Temp
 ```
 
@@ -85,10 +76,13 @@ git clone https://github.com/somethingwithproof/snmp-bind9-statistics.git
 cd snmp-bind9-statistics
 
 # Install Perl dependencies using CPAN
-cpan Config::IniFiles Net::SNMP File::Slurp Log::Log4perl
+cpan Config::IniFiles File::Slurp Log::Log4perl
 
 # Or using cpanm (recommended)
-cpanm Config::IniFiles Net::SNMP File::Slurp Log::Log4perl
+cpanm Config::IniFiles File::Slurp Log::Log4perl
+
+# Install net-snmp, for example on Debian and Ubuntu
+sudo apt install snmpd snmp
 
 # Make the script executable
 chmod +x bin/snmp_bind9_stats.pl
@@ -118,18 +112,11 @@ rndc_command = rndc stats
 # Logging level (DEBUG, INFO, WARN, ERROR)
 log_level = INFO
 
+# Log file. Without it, messages are only shown when run in a terminal.
+log_file = /var/log/bind9-snmp.log
+
 # Statistics polling interval in seconds
 poll_interval = 300
-
-[snmp]
-# SNMP community string
-community = public
-
-# SNMP listening port
-port = 161
-
-# Agent bind address (0.0.0.0 for all interfaces)
-agent_addr = 0.0.0.0
 ```
 
 ## 🚀 Użycie
@@ -159,41 +146,24 @@ Komunikaty użycia CLI oraz diagnostyka logów obsługują 45 ustawień regional
 
 ### Uruchamianie jako usługa
 
-#### Usługa Systemd
-
-Utwórz plik `/etc/systemd/system/bind9-snmp.service`:
-
-```ini
-[Unit]
-Description=SNMP BIND9 Statistics Agent
-After=network.target named.service
-
-[Service]
-Type=simple
-User=bind
-ExecStart=/usr/local/bin/snmp_bind9_stats.pl --config=/etc/bind9-snmp/config.ini
-Restart=on-failure
-RestartSec=10
-
-[Install]
-WantedBy=multi-user.target
-```
-
-Włącz i uruchom usługę:
-
 ```bash
-sudo systemctl daemon-reload
-sudo systemctl enable bind9-snmp
-sudo systemctl start bind9-snmp
-```
+# net-snmp's snmpd starts the script and answers SNMP requests for it.
+# Add this line to /etc/snmp/snmpd.conf, with your own paths:
+#
+#   pass_persist .1.3.6.1.4.1.99999.1 /usr/bin/env LC_ALL=C /usr/local/bin/snmp_bind9_stats.pl --config=/etc/bind9-snmp/config.ini
+#
+# The community, address and access rules are set in the same file. On Debian and
+# Ubuntu the community "public" only sees the system group, so also add:
+#
+#   view systemonly included .1.3.6.1.4.1.99999.1
+sudo systemctl restart snmpd
 
-#### Skrypt Init.d (starsze systemy)
+# The user snmpd runs as (Debian-snmp on Debian and Ubuntu) must be able to run
+# the rndc command, read the statistics file and write the log file.
+sudo -u Debian-snmp rndc stats
 
-```bash
-sudo cp contrib/init.d/bind9-snmp /etc/init.d/
-sudo chmod +x /etc/init.d/bind9-snmp
-sudo update-rc.d bind9-snmp defaults
-sudo service bind9-snmp start
+# BIND adds to the statistics file on every poll and never shortens it.
+# Rotate it, for example with logrotate.
 ```
 
 ## 📊 Mapowanie OID SNMP
@@ -227,7 +197,7 @@ Resolver Statistics (1.3.6.1.4.1.99999.1.3.*)
 ├── .1 = IPv4_queries_sent
 ├── .2 = IPv6_queries_sent
 ├── .3 = query_timeouts
-├── .4 = query_errors
+├── .4 = other_errors_received
 └── .5 = EDNS0_query_failures
 ```
 
@@ -262,7 +232,7 @@ prove -v t/unit/*.t
 ### Testy integracyjne
 
 ```bash
-# Requires running BIND9 instance
+# Uses snmpd, snmpget and snmpwalk when they are installed
 prove -r t/integration
 
 # Test SNMP functionality
@@ -276,7 +246,7 @@ perl t/integration/02_snmp.t
 perl -I lib -MData::Dumper -e 'use SNMP::BIND9::Statistics; my $s = SNMP::BIND9::Statistics->new(); print Dumper($s->get_all_stats());'
 
 # Test SNMP agent
-snmpwalk -v2c -c public localhost:161 1.3.6.1.4.1.99999.1
+snmpwalk -v2c -c public localhost 1.3.6.1.4.1.99999.1
 ```
 
 ## 🔍 Integracja z monitoringiem
@@ -306,17 +276,7 @@ Użyj czujnika SNMP Custom Advanced z dostarczonymi OID
    sudo chown bind:bind /var/cache/bind/named.stats
    ```
 
-2. **Port SNMP jest już używany**
-
-   ```bash
-   # Sprawdź, co używa portu 161
-   sudo netstat -tulpn | grep 161
-
-   # Użyj alternatywnego portu w konfiguracji
-   port = 1161
-   ```
-
-3. **Polecenie rndc kończy się niepowodzeniem**
+2. **Polecenie rndc kończy się niepowodzeniem**
 
    ```bash
    # Przetestuj rndc ręcznie
@@ -326,20 +286,11 @@ Użyj czujnika SNMP Custom Advanced z dostarczonymi OID
    rndc-confgen -a
    ```
 
-4. **Statystyki nie są generowane**
-
-   ```bash
-   # Włącz statystyki w named.conf
-   statistics-channels {
-       inet 127.0.0.1 port 8053 allow { 127.0.0.1; };
-   };
-   ```
-
 ### Tryb debugowania
 
 ```bash
 # Run with debug logging
-perl bin/snmp_bind9_stats.pl --config=config.ini 2>&1 | tee debug.log
+printf 'get\n.1.3.6.1.4.1.99999.1.1.1\n' | perl bin/snmp_bind9_stats.pl --config=config.ini
 
 # Check log output
 tail -f /var/log/bind9-snmp.log
@@ -367,7 +318,7 @@ Wszelki wkład jest mile widziany! Zachęcamy do przesyłania Pull Requestów.
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Warn Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage
 
 # Run full test suite
 make test
@@ -399,13 +350,12 @@ Zobacz naszą [Politykę bezpieczeństwa](../../../SECURITY.md), aby uzyskać sz
 ## 📚 Zasoby
 
 - [Dokumentacja BIND9](https://bind9.readthedocs.io/)
-- [Dokumentacja Net::SNMP](https://metacpan.org/pod/Net::SNMP)
+- [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [Rejestr OID SNMP](http://www.oid-info.com/)
 - [Wiki projektu](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Plan rozwoju
 
-- [ ] Obsługa SNMP v3 z uwierzytelnianiem
 - [ ] Alternatywa w postaci eksportera Prometheus
 - [ ] Panel statystyk oparty na przeglądarce
 - [ ] Obsługa kontenerów Docker

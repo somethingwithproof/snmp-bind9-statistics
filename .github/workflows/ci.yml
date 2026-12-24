@@ -28,7 +28,7 @@ jobs:
 
     strategy:
       matrix:
-        perl-version: ['5.30', '5.32', '5.34']
+        perl-version: ['5.30', '5.34', '5.42']
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -42,26 +42,19 @@ jobs:
 
     - name: Install dependencies
       run: |
-        # Install ExtUtils::MakeMaker first
+        sudo apt-get update
+        sudo apt-get install -y snmpd snmp
+        sudo systemctl stop snmpd
         cpanm --quiet --notest ExtUtils::MakeMaker
-
-        # Generate Makefile
-        perl Makefile.PL
-
-        # Install dependencies from Makefile
         cpanm --quiet --notest --installdeps .
 
-        # Install test dependencies explicitly
-        cpanm --quiet --notest Test::More Test::MockObject Test::Warn File::Temp
-
-        # Install runtime dependencies
-        cpanm --quiet --notest Net::SNMP File::Slurp Log::Log4perl Config::IniFiles Try::Tiny
-
-    - name: Run unit tests
-      run: prove -r t/unit
-
-    - name: Run integration tests
-      run: prove -r t/integration
+    - name: Run the tests
+      env:
+        REQUIRE_SNMPD: '1'
+      run: |
+        perl Makefile.PL
+        make
+        prove -r t
 
   lint:
     runs-on: ubuntu-latest
@@ -84,11 +77,11 @@ jobs:
 
     - name: Run Perl::Critic
       run: |
-        perlcritic --quiet --severity 5 bin
+        perlcritic --quiet --severity 5 bin lib
 
     - name: Check Perl::Tidy
       run: |
-        find bin -name "*.pm" -o -name "*.pl" | xargs perltidy -b
+        perltidy -b bin/*.pl lib/SNMP/BIND9/Agent.pm lib/SNMP/BIND9/Statistics.pm
         if git diff --exit-code; then
           echo "Code is properly formatted"
         else
