@@ -29,6 +29,12 @@ sub collector {
         %args,
     );
 }
+# The fixture with another number of A queries.
+sub dump_with {
+    my ($count) = @_;
+    ( my $text = $dump ) =~ s/3 A$/$count A/mg;
+    return $text;
+}
 sub calls { return -s "$dir/calls" || 0 }
 
 subtest 'counters come from real BIND output' => sub {
@@ -48,7 +54,7 @@ subtest 'counters come from real BIND output' => sub {
 subtest 'the newest complete dump wins' => sub {
     my $stats = collector();
     my $older = $dump;
-    my $newer = $dump =~ s/3 A$/7 A/mgr;
+    my $newer = dump_with(7);
     is( $stats->parse( $older . $newer )->{incoming_queries_A}, 7, 'newest' );
 
     my ($cut) = $newer =~ /\A(.*?\+\+ Outgoing)/s;
@@ -58,12 +64,16 @@ subtest 'the newest complete dump wins' => sub {
 
 subtest 'a dump that was cut off is not added to the next one' => sub {
     my ($cut) = $dump =~ /\A(.*?\+\+ Outgoing Rcodes \+\+\n)/s;
-    is( collector()->parse( $cut . $dump )->{incoming_queries_A}, 3 );
+    is( collector()->parse( $cut . $dump )->{incoming_queries_A},
+        3, 'cut after a line' );
+    chop $cut;
+    is( collector()->parse( $cut . $dump )->{incoming_queries_A},
+        3, 'cut in a line' );
 };
 
 subtest 'only the end of a large file is read' => sub {
     my $path = "$dir/large";
-    write_file( $path, $dump =~ s/3 A$/9 A/mgr, "x\n" x 5000, $dump );
+    write_file( $path, dump_with(9), "x\n" x 5000, $dump );
     for my $tail ( 1, 100, 6000, 1_000_000 ) {
         local $SNMP::BIND9::Statistics::TAIL_SIZE = $tail;
         my $stats = collector( stats_file => $path );

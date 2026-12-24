@@ -32,7 +32,7 @@ log_level = DEBUG
 INI
 write_file( "$dir/snmpd.conf", <<"CONF" );
 rocommunity test 127.0.0.1
-pass_persist $BASE $^X $root/bin/snmp_bind9_stats.pl --config=$dir/config.ini
+pass_persist $BASE /usr/bin/env LC_ALL=C $^X $root/bin/snmp_bind9_stats.pl --config=$dir/config.ini
 CONF
 
 local $ENV{SNMP_PERSISTENT_DIR} = $dir;

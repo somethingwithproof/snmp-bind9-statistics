@@ -81,6 +81,9 @@ cpan Config::IniFiles File::Slurp Log::Log4perl
 # Or using cpanm (recommended)
 cpanm Config::IniFiles File::Slurp Log::Log4perl
 
+# Install net-snmp, for example on Debian and Ubuntu
+sudo apt install snmpd snmp
+
 # Make the script executable
 chmod +x bin/snmp_bind9_stats.pl
 ```
@@ -147,12 +150,12 @@ El uso por línea de comandos y los diagnósticos de registro admiten 45 configu
 # net-snmp's snmpd starts the script and answers SNMP requests for it.
 # Add this line to /etc/snmp/snmpd.conf, with your own paths:
 #
-#   pass_persist .1.3.6.1.4.1.99999.1 /usr/local/bin/snmp_bind9_stats.pl --config=/etc/bind9-snmp/config.ini
+#   pass_persist .1.3.6.1.4.1.99999.1 /usr/bin/env LC_ALL=C /usr/local/bin/snmp_bind9_stats.pl --config=/etc/bind9-snmp/config.ini
 #
-# The community, port and access rules are set in the same file. The default
-# rules of Debian and Ubuntu only show the system group, so also allow these OIDs:
+# The community, address and access rules are set in the same file. On Debian and
+# Ubuntu the community "public" only sees the system group, so also add:
 #
-#   rocommunity public 127.0.0.1 .1.3.6.1.4.1.99999.1
+#   view systemonly included .1.3.6.1.4.1.99999.1
 sudo systemctl restart snmpd
 
 # The user snmpd runs as (Debian-snmp on Debian and Ubuntu) must be able to run

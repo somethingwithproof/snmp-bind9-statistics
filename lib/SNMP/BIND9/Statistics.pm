@@ -100,9 +100,10 @@ sub _read_newest_dump {
 sub parse {
     my ( $self, $content ) = @_;
 
-    # A dump that was cut off, by a full disk for example, has no last line.
+    # A dump that was cut off, by a full disk for example, has no last line. The
+    # next one can start in the middle of a line.
     my ( undef, @dumps ) =
-      split /^\+\+\+ Statistics Dump \+\+\+ \(\d+\)\n/m, $content;
+      split /\+\+\+ Statistics Dump \+\+\+ \(\d+\)\n/, $content;
     my ($dump) = grep { /^--- Statistics Dump ---/m } reverse @dumps;
     return unless defined $dump;
 

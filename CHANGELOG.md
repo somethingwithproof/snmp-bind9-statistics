@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The community, port and access rules now belong in `snmpd.conf`. The `[snmp]`
   section of `config.ini` is ignored.
 - Log messages go to the new `log_file` setting.
+- The script no longer runs as its own service. When upgrading, stop and disable
+  the `bind9-snmp` service before you restart `snmpd`.
 - `Net::SNMP` is no longer needed.
 - OID `.3.4` reports BIND's "other errors received" counter.
 

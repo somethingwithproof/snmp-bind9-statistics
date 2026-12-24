@@ -15,6 +15,9 @@ use IPC::Open3 qw(open3);
 my $BASE = '.1.3.6.1.4.1.99999.1';
 my $dir  = tempdir( CLEANUP => 1 );
 
+# The log text is compared in English.
+$ENV{LC_ALL} = 'C';
+
 sub config {
     my ($rndc) = @_;
     write_file( "$dir/config.ini", <<"INI" );
@@ -56,8 +59,8 @@ is( $answer, "NONE\nPONG\n", 'keeps answering when rndc fails' );
 like( scalar read_file("$dir/log"), qr/Failed to execute rndc/, 'and logs it' );
 
 my $config = config('echo noise >&2; true');
-write_file( "$dir/config.ini",
-    read_file("$dir/config.ini") =~ s/^log_file.*\n//mr );
+( my $silent = read_file("$dir/config.ini") ) =~ s/^log_file.*\n//m;
+write_file( "$dir/config.ini", $silent );
 ( $answer, $status ) = script( "get\n$BASE.1.1\n", $config );
 is( $answer, "$BASE.1.1\ncounter\n3\n", 'stays silent without a log file' );
 

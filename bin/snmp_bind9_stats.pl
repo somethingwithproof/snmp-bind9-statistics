@@ -146,14 +146,15 @@ snmp_bind9_stats.pl [options]
 This script collects statistics from a BIND9 DNS server using the 'rndc stats'
 command and serves them to net-snmp's C<snmpd>. Run it from F<snmpd.conf>:
 
- pass_persist .1.3.6.1.4.1.99999.1 /path/to/snmp_bind9_stats.pl --config=/path/to/config.ini
+ pass_persist .1.3.6.1.4.1.99999.1 /usr/bin/env LC_ALL=C /path/to/snmp_bind9_stats.pl --config=/path/to/config.ini
 
 C<snmpd> starts the script, so its user must be allowed to run the rndc command
 and read the statistics file.
 
 C<snmpd> also reads anything the script prints on standard error as an answer. Log
 messages therefore go to C<log_file>, or nowhere when it is not set. They are
-shown when the script is run in a terminal.
+shown when the script is run in a terminal. C<LC_ALL=C> stops Perl from printing a
+warning when the locale of C<snmpd> is not installed.
 
 =head1 OPTIONS
 
