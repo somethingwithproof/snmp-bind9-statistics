@@ -8,18 +8,13 @@ use 5.010;
 use Getopt::Long;
 use Pod::Usage;
 use Config::IniFiles;
-use Net::SNMP qw(:snmp);
-use File::Slurp qw(read_file);
 use Log::Log4perl qw(:easy);
-use FindBin qw($Bin);
+use FindBin       qw($Bin);
 use lib "$Bin/../lib";
 use SNMP::BIND9::Statistics;
 use SNMP::BIND9::Agent;
 use SNMP::BIND9::I18n qw(format_help set_locale t);
-use POSIX qw(strftime);
-use Time::HiRes qw(sleep);
-use Scalar::Util qw(blessed);
-use sigtrap qw(handler sig_handler normal-signals);
+use sigtrap           qw(handler sig_handler normal-signals);
 
 # Version
 our $VERSION = '1.0.0';
@@ -27,13 +22,14 @@ our $VERSION = '1.0.0';
 # Initialize logging
 sub init_logging {
     my $log_level = shift || 'INFO';
-    my $log_conf = qq{
+    my $log_conf  = qq{
         log4perl.rootLogger=$log_level, SCREEN
         log4perl.appender.SCREEN=Log::Log4perl::Appender::Screen
+        log4perl.appender.SCREEN.stderr=1
         log4perl.appender.SCREEN.layout=PatternLayout
         log4perl.appender.SCREEN.layout.ConversionPattern=[%d] [%p] %m%n
     };
-    Log::Log4perl->init(\$log_conf);
+    Log::Log4perl->init( \$log_conf );
 }
 
 # Parse command line options
@@ -92,19 +88,10 @@ sub load_config {
     return $cfg;
 }
 
-# Global agent reference for signal handler
-our $AGENT;
-
-# Signal handler for graceful shutdown
+# snmpd stops the agent by closing its input or with a signal.
 sub sig_handler {
     my $sig = shift;
     INFO( t( 'log.signal_shutdown', { signal => $sig } ) );
-
-    if ( $AGENT && blessed($AGENT) && $AGENT->can('stop') ) {
-        $AGENT->stop();
-        INFO( t('log.agent_stopped') );
-    }
-
     exit 0;
 }
 
@@ -113,87 +100,30 @@ sub main {
     my $opts = parse_options();
     my $cfg  = load_config( $opts->{config} );
 
+    # snmpd reads standard error as if it were our answers, so nothing may be
+    # written there unless a person is watching.
+    my $log_file = $cfg->val( 'general', 'log_file' );
+    ## no critic (ProhibitInteractiveTest)
+    if ( $log_file || !-t STDERR ) {
+        open STDERR, '>>', $log_file || '/dev/null'
+          or die "Cannot write to $log_file: $!\n";
+    }
+
     # Initialize logging with configured level
     my $log_level = $cfg->val( 'general', 'log_level', 'INFO' );
     init_logging($log_level);
 
     INFO( t( 'log.agent_starting', { version => $VERSION } ) );
 
-    # Create statistics collector
-    my $stats;
-    eval {
-        $stats = SNMP::BIND9::Statistics->new(
-            stats_file => $cfg->val(
-                'general', 'stats_file', '/var/cache/bind/named.stats'
-            ),
-            rndc_command =>
-              $cfg->val( 'general', 'rndc_command', 'rndc stats' ),
-            poll_interval => $cfg->val( 'general', 'poll_interval', 300 ),
-        );
-    };
-    if ($@) {
-        ERROR( t( 'log.stats_init_failed_detail', { error => "$@" } ) );
-        exit 1;
-    }
-
-    unless ($stats) {
-        ERROR( t('log.stats_init_failed') );
-        exit 1;
-    }
-
-    # Create SNMP agent
-    eval {
-        $AGENT = SNMP::BIND9::Agent->new(
-            community  => $cfg->val( 'snmp', 'community',  'public' ),
-            port       => $cfg->val( 'snmp', 'port',       161 ),
-            agent_addr => $cfg->val( 'snmp', 'agent_addr', '0.0.0.0' ),
-            stats      => $stats,
-        );
-    };
-    if ($@) {
-        ERROR( t( 'log.agent_init_failed_detail', { error => "$@" } ) );
-        exit 1;
-    }
-
-    unless ($AGENT) {
-        ERROR( t('log.agent_init_failed') );
-        exit 1;
-    }
-
-    # Start the agent
-    INFO(
-        t(
-            'log.snmp_starting',
-            {
-                addr => $cfg->val( 'snmp', 'agent_addr', '0.0.0.0' ),
-                port => $cfg->val( 'snmp', 'port',       161 ),
-            }
-        )
+    my $stats = SNMP::BIND9::Statistics->new(
+        stats_file =>
+          $cfg->val( 'general', 'stats_file', '/var/cache/bind/named.stats' ),
+        rndc_command  => $cfg->val( 'general', 'rndc_command',  'rndc stats' ),
+        poll_interval => $cfg->val( 'general', 'poll_interval', 300 ),
     );
 
-    eval { $AGENT->run(); };
-    if ($@) {
-        ERROR( t( 'log.snmp_run_error', { error => "$@" } ) );
-        exit 1;
-    }
-
-    # Infinite loop to keep the script running
-    # Signal handlers will catch SIGINT and SIGTERM for shutdown
-    while (1) {
-        eval {
-            # Force statistics update every poll interval
-            $stats->collect_stats(1);
-            DEBUG( t('log.stats_updated') );
-        };
-        if ($@) {
-            WARN( t( 'log.stats_collect_error', { error => "$@" } ) );
-        }
-
-        sleep( $cfg->val( 'general', 'poll_interval', 300 ) );
-    }
-
-    # We should never reach here due to the signal handlers,
-    # but just in case:
+    my $agent = SNMP::BIND9::Agent->new( stats => $stats );
+    $agent->run( \*STDIN, \*STDOUT );
     INFO( t('log.agent_stopped') );
 }
 
@@ -219,7 +149,16 @@ snmp_bind9_stats.pl [options]
 =head1 DESCRIPTION
 
 This script collects statistics from a BIND9 DNS server using the 'rndc stats'
-command and makes them available via SNMP.
+command and serves them to net-snmp's C<snmpd>. Run it from F<snmpd.conf>:
+
+ pass_persist .1.3.6.1.4.1.99999.1 /path/to/snmp_bind9_stats.pl --config=/path/to/config.ini
+
+C<snmpd> starts the script, so its user must be allowed to run the rndc command
+and read the statistics file.
+
+C<snmpd> also reads anything the script prints on standard error as an answer. Log
+messages therefore go to C<log_file>, or nowhere when it is not set. They are
+shown when the script is run in a terminal.
 
 =head1 OPTIONS
 
@@ -251,11 +190,8 @@ The configuration file uses INI format with the following sections and options:
  stats_file = /var/cache/bind/named.stats
  rndc_command = rndc stats
  log_level = INFO
+ log_file = /var/log/bind9-snmp.log
  poll_interval = 300
-
- [snmp]
- community = public
- port = 161
 
 =head1 AUTHOR
 

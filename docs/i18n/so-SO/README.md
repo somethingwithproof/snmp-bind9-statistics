@@ -24,28 +24,21 @@ SNMP BIND9 Statistics waa qalab isku xira tirakoobka ku dhex jira BIND9 iyo kaab
 - 📊 **Ururin Tirakoob oo Dhammaystiran**
   - Noocyada weydiimaha (A, AAAA, MX, PTR, TXT, iwm.)
   - Koodhadhka jawaabta iyo heerarka ciladaha
-  - Saamiga helidda iyo waayidda kaydka ku-meel-gaarka ah (cache hit/miss)
-  - Tirakoobka wareejinta aagagga (zone transfer)
   - Cabbirrada waxqabadka xalliyaha (resolver)
 
 - 🔄 **Hubin Caqli-gal ah**
   - Waqtiyo hubin oo la habayn karo
   - Hab kaydin ku-meel-gaar ah si loo yareeyo culayska nidaamka
   - Awoodda dib-u-cusboonaysiinta qasabka ah
-  - Maareyn toos ah oo loogu talagalay wareejinta faylka tirakoobka
 
 - 🛡️ **Diyaar u ah Hay'adaha Waaweyn**
   - Taageerada SNMP v2c
-  - Khariidaynta OID ee gaarka ah
   - Maareyn cilado oo dhammaystiran
   - Diiwaangelin faahfaahsan oo leh Log4perl
   - Maareynta calaamadaha (signals) si nidaamku si nabadgelyo ah u damo
 
 - 🔧 **Habayn Dabacsan**
   - Faylal habayn oo ku salaysan INI
-  - Taageerada doorsoomayaasha deegaanka
-  - Ka-sarreynta halbeegyada khadka taliska
-  - Taageerada dhowr tusaale oo BIND9 ah
 
 ## 📋 Shuruudaha
 
@@ -61,7 +54,6 @@ SNMP BIND9 Statistics waa qalab isku xira tirakoobka ku dhex jira BIND9 iyo kaab
 ```bash
 # Required modules
 Config::IniFiles
-Net::SNMP
 File::Slurp
 Log::Log4perl
 FindBin
@@ -71,7 +63,6 @@ POSIX
 
 # Test modules (for development)
 Test::More
-Test::Warn
 File::Temp
 ```
 
@@ -85,10 +76,10 @@ git clone https://github.com/somethingwithproof/snmp-bind9-statistics.git
 cd snmp-bind9-statistics
 
 # Install Perl dependencies using CPAN
-cpan Config::IniFiles Net::SNMP File::Slurp Log::Log4perl
+cpan Config::IniFiles File::Slurp Log::Log4perl
 
 # Or using cpanm (recommended)
-cpanm Config::IniFiles Net::SNMP File::Slurp Log::Log4perl
+cpanm Config::IniFiles File::Slurp Log::Log4perl
 
 # Make the script executable
 chmod +x bin/snmp_bind9_stats.pl
@@ -118,18 +109,11 @@ rndc_command = rndc stats
 # Logging level (DEBUG, INFO, WARN, ERROR)
 log_level = INFO
 
+# Log file. Without it, messages are only shown when run in a terminal.
+log_file = /var/log/bind9-snmp.log
+
 # Statistics polling interval in seconds
 poll_interval = 300
-
-[snmp]
-# SNMP community string
-community = public
-
-# SNMP listening port
-port = 161
-
-# Agent bind address (0.0.0.0 for all interfaces)
-agent_addr = 0.0.0.0
 ```
 
 ## 🚀 Isticmaalka
@@ -159,41 +143,18 @@ Isticmaalka CLI iyo baaritaannada diiwaanka waxay taageeraan 45 luqadood (`en`, 
 
 ### U-shaqaysiinta sida Adeeg
 
-#### Adeegga Systemd
-
-Abuur `/etc/systemd/system/bind9-snmp.service`:
-
-```ini
-[Unit]
-Description=SNMP BIND9 Statistics Agent
-After=network.target named.service
-
-[Service]
-Type=simple
-User=bind
-ExecStart=/usr/local/bin/snmp_bind9_stats.pl --config=/etc/bind9-snmp/config.ini
-Restart=on-failure
-RestartSec=10
-
-[Install]
-WantedBy=multi-user.target
-```
-
-Hawl-geli oo bilow adeegga:
-
 ```bash
-sudo systemctl daemon-reload
-sudo systemctl enable bind9-snmp
-sudo systemctl start bind9-snmp
-```
+# net-snmp's snmpd starts the script and answers SNMP requests for it.
+# Add this line to /etc/snmp/snmpd.conf, with your own paths:
+#
+#   pass_persist .1.3.6.1.4.1.99999.1 /usr/local/bin/snmp_bind9_stats.pl --config=/etc/bind9-snmp/config.ini
+#
+# The community, port and access rules are set in the same file.
+sudo systemctl restart snmpd
 
-#### Qoraalka Init.d (Nidaamyada Hore)
-
-```bash
-sudo cp contrib/init.d/bind9-snmp /etc/init.d/
-sudo chmod +x /etc/init.d/bind9-snmp
-sudo update-rc.d bind9-snmp defaults
-sudo service bind9-snmp start
+# The user snmpd runs as (Debian-snmp on Debian and Ubuntu) must be able to run
+# the rndc command, read the statistics file and write the log file.
+sudo -u Debian-snmp rndc stats
 ```
 
 ## 📊 Khariidaynta SNMP OID
@@ -227,7 +188,7 @@ Resolver Statistics (1.3.6.1.4.1.99999.1.3.*)
 ├── .1 = IPv4_queries_sent
 ├── .2 = IPv6_queries_sent
 ├── .3 = query_timeouts
-├── .4 = query_errors
+├── .4 = other_errors_received
 └── .5 = EDNS0_query_failures
 ```
 
@@ -262,7 +223,7 @@ prove -v t/unit/*.t
 ### Tijaabooyinka Isdhexgalka
 
 ```bash
-# Requires running BIND9 instance
+# Uses snmpd, snmpget and snmpwalk when they are installed
 prove -r t/integration
 
 # Test SNMP functionality
@@ -276,7 +237,7 @@ perl t/integration/02_snmp.t
 perl -I lib -MData::Dumper -e 'use SNMP::BIND9::Statistics; my $s = SNMP::BIND9::Statistics->new(); print Dumper($s->get_all_stats());'
 
 # Test SNMP agent
-snmpwalk -v2c -c public localhost:161 1.3.6.1.4.1.99999.1
+snmpwalk -v2c -c public localhost 1.3.6.1.4.1.99999.1
 ```
 
 ## 🔍 Isdhexgalka Kormeerka
@@ -306,17 +267,7 @@ Isticmaal dareemaha SNMP Custom Advanced adiga oo adeegsanaya OID-yada la bixiya
    sudo chown bind:bind /var/cache/bind/named.stats
    ```
 
-2. **Dekedda SNMP Hore Ayay u Shaqaynaysaa**
-
-   ```bash
-   # Hubi waxa isticmaalaya dekedda 161
-   sudo netstat -tulpn | grep 161
-
-   # Ku isticmaal deked beddel ah faylka habaynta
-   port = 1161
-   ```
-
-3. **Taliska rndc Wuu Fashilmaa**
+2. **Taliska rndc Wuu Fashilmaa**
 
    ```bash
    # Gacanta ku tijaabi rndc
@@ -326,20 +277,11 @@ Isticmaal dareemaha SNMP Custom Advanced adiga oo adeegsanaya OID-yada la bixiya
    rndc-confgen -a
    ```
 
-4. **Wax Tirakoob ah Lama Soo Saarin**
-
-   ```bash
-   # Ka daar tirakoobka gudaha named.conf
-   statistics-channels {
-       inet 127.0.0.1 port 8053 allow { 127.0.0.1; };
-   };
-   ```
-
 ### Habka Cilad-saarista
 
 ```bash
 # Run with debug logging
-perl bin/snmp_bind9_stats.pl --config=config.ini 2>&1 | tee debug.log
+printf 'get\n.1.3.6.1.4.1.99999.1.1.1\n' | perl bin/snmp_bind9_stats.pl --config=config.ini
 
 # Check log output
 tail -f /var/log/bind9-snmp.log
@@ -367,7 +309,7 @@ Ka-qaybqaadashada waa la soo dhawaynayaa! Fadlan xor u noqo inaad soo gudbiso Pu
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Warn Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage
 
 # Run full test suite
 make test
@@ -399,13 +341,12 @@ Fadlan eeg [Siyaasaddayada Amniga](../../../SECURITY.md) si aad u hesho faahfaah
 ## 📚 Ilaha Macluumaadka
 
 - [Dukumeentiga BIND9](https://bind9.readthedocs.io/)
-- [Dukumeentiga Net::SNMP](https://metacpan.org/pod/Net::SNMP)
+- [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [Diiwaanka SNMP OID](http://www.oid-info.com/)
 - [Wiki-ga Mashruuca](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Qorshaha Mustaqbalka
 
-- [ ] Taageerada SNMP v3 oo leh xaqiijinta aqoonsiga
 - [ ] Beddelka dhoofiyaha Prometheus
 - [ ] Guddiga tirakoobka ee ku salaysan webka
 - [ ] Taageerada weelka Docker

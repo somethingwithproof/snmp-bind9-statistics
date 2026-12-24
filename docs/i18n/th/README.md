@@ -24,28 +24,21 @@ SNMP BIND9 Statistics เป็นเครื่องมือที่เช�
 - 📊 **การรวบรวมสถิติอย่างครอบคลุม**
   - ประเภทการสืบค้น (A, AAAA, MX, PTR, TXT เป็นต้น)
   - รหัสการตอบกลับและอัตราข้อผิดพลาด
-  - อัตราส่วน cache hit/miss
-  - สถิติการถ่ายโอนโซน (zone transfer)
   - เมทริกประสิทธิภาพของ resolver
 
 - 🔄 **การดึงข้อมูล (Polling) อย่างชาญฉลาด**
   - กำหนดช่วงเวลาการ polling ได้
   - กลไกแคชเพื่อลดภาระของระบบ
   - ความสามารถในการบังคับรีเฟรชข้อมูล
-  - การจัดการการหมุนเวียนไฟล์สถิติอัตโนมัติ
 
 - 🛡️ **พร้อมสำหรับการใช้งานระดับองค์กร**
   - รองรับ SNMP v2c
-  - การแมป OID แบบกำหนดเอง
   - การจัดการข้อผิดพลาดอย่างครอบคลุม
   - การบันทึก log อย่างละเอียดด้วย Log4perl
   - การจัดการ signal เพื่อการปิดระบบอย่างสมบูรณ์
 
 - 🔧 **การตั้งค่าที่ยืดหยุ่น**
   - ไฟล์การตั้งค่ารูปแบบ INI
-  - รองรับตัวแปรสภาพแวดล้อม
-  - การเขียนทับค่าด้วยพารามิเตอร์บรรทัดคำสั่ง
-  - รองรับการทำงานกับ BIND9 หลายอินสแตนซ์
 
 ## 📋 ความต้องการของระบบ
 
@@ -61,7 +54,6 @@ SNMP BIND9 Statistics เป็นเครื่องมือที่เช�
 ```bash
 # Required modules
 Config::IniFiles
-Net::SNMP
 File::Slurp
 Log::Log4perl
 FindBin
@@ -71,7 +63,6 @@ POSIX
 
 # Test modules (for development)
 Test::More
-Test::Warn
 File::Temp
 ```
 
@@ -85,10 +76,10 @@ git clone https://github.com/somethingwithproof/snmp-bind9-statistics.git
 cd snmp-bind9-statistics
 
 # Install Perl dependencies using CPAN
-cpan Config::IniFiles Net::SNMP File::Slurp Log::Log4perl
+cpan Config::IniFiles File::Slurp Log::Log4perl
 
 # Or using cpanm (recommended)
-cpanm Config::IniFiles Net::SNMP File::Slurp Log::Log4perl
+cpanm Config::IniFiles File::Slurp Log::Log4perl
 
 # Make the script executable
 chmod +x bin/snmp_bind9_stats.pl
@@ -118,18 +109,11 @@ rndc_command = rndc stats
 # Logging level (DEBUG, INFO, WARN, ERROR)
 log_level = INFO
 
+# Log file. Without it, messages are only shown when run in a terminal.
+log_file = /var/log/bind9-snmp.log
+
 # Statistics polling interval in seconds
 poll_interval = 300
-
-[snmp]
-# SNMP community string
-community = public
-
-# SNMP listening port
-port = 161
-
-# Agent bind address (0.0.0.0 for all interfaces)
-agent_addr = 0.0.0.0
 ```
 
 ## 🚀 การใช้งาน
@@ -159,41 +143,18 @@ agent_addr = 0.0.0.0
 
 ### การรันเป็น Service
 
-#### Systemd Service
-
-สร้างไฟล์ `/etc/systemd/system/bind9-snmp.service`:
-
-```ini
-[Unit]
-Description=SNMP BIND9 Statistics Agent
-After=network.target named.service
-
-[Service]
-Type=simple
-User=bind
-ExecStart=/usr/local/bin/snmp_bind9_stats.pl --config=/etc/bind9-snmp/config.ini
-Restart=on-failure
-RestartSec=10
-
-[Install]
-WantedBy=multi-user.target
-```
-
-เปิดใช้งานและเริ่มต้น service:
-
 ```bash
-sudo systemctl daemon-reload
-sudo systemctl enable bind9-snmp
-sudo systemctl start bind9-snmp
-```
+# net-snmp's snmpd starts the script and answers SNMP requests for it.
+# Add this line to /etc/snmp/snmpd.conf, with your own paths:
+#
+#   pass_persist .1.3.6.1.4.1.99999.1 /usr/local/bin/snmp_bind9_stats.pl --config=/etc/bind9-snmp/config.ini
+#
+# The community, port and access rules are set in the same file.
+sudo systemctl restart snmpd
 
-#### สคริปต์ Init.d (ระบบรุ่นเก่า)
-
-```bash
-sudo cp contrib/init.d/bind9-snmp /etc/init.d/
-sudo chmod +x /etc/init.d/bind9-snmp
-sudo update-rc.d bind9-snmp defaults
-sudo service bind9-snmp start
+# The user snmpd runs as (Debian-snmp on Debian and Ubuntu) must be able to run
+# the rndc command, read the statistics file and write the log file.
+sudo -u Debian-snmp rndc stats
 ```
 
 ## 📊 การแมป SNMP OID
@@ -227,7 +188,7 @@ Resolver Statistics (1.3.6.1.4.1.99999.1.3.*)
 ├── .1 = IPv4_queries_sent
 ├── .2 = IPv6_queries_sent
 ├── .3 = query_timeouts
-├── .4 = query_errors
+├── .4 = other_errors_received
 └── .5 = EDNS0_query_failures
 ```
 
@@ -262,7 +223,7 @@ prove -v t/unit/*.t
 ### Integration Tests
 
 ```bash
-# Requires running BIND9 instance
+# Uses snmpd, snmpget and snmpwalk when they are installed
 prove -r t/integration
 
 # Test SNMP functionality
@@ -276,7 +237,7 @@ perl t/integration/02_snmp.t
 perl -I lib -MData::Dumper -e 'use SNMP::BIND9::Statistics; my $s = SNMP::BIND9::Statistics->new(); print Dumper($s->get_all_stats());'
 
 # Test SNMP agent
-snmpwalk -v2c -c public localhost:161 1.3.6.1.4.1.99999.1
+snmpwalk -v2c -c public localhost 1.3.6.1.4.1.99999.1
 ```
 
 ## 🔍 การเชื่อมต่อกับระบบมอนิเตอร์
@@ -306,17 +267,7 @@ check_snmp -H localhost -C public -o 1.3.6.1.4.1.99999.1.2.5 -w 100 -c 200
    sudo chown bind:bind /var/cache/bind/named.stats
    ```
 
-2. **พอร์ต SNMP ถูกใช้งานอยู่แล้ว**
-
-   ```bash
-   # ตรวจสอบว่ามีอะไรใช้งานพอร์ต 161 อยู่
-   sudo netstat -tulpn | grep 161
-
-   # ใช้พอร์ตอื่นในการตั้งค่า
-   port = 1161
-   ```
-
-3. **คำสั่ง rndc ล้มเหลว**
+2. **คำสั่ง rndc ล้มเหลว**
 
    ```bash
    # ทดสอบ rndc ด้วยตนเอง
@@ -326,20 +277,11 @@ check_snmp -H localhost -C public -o 1.3.6.1.4.1.99999.1.2.5 -w 100 -c 200
    rndc-confgen -a
    ```
 
-4. **ไม่มีการสร้างสถิติ**
-
-   ```bash
-   # เปิดใช้งานสถิติใน named.conf
-   statistics-channels {
-       inet 127.0.0.1 port 8053 allow { 127.0.0.1; };
-   };
-   ```
-
 ### โหมดดีบัก
 
 ```bash
 # Run with debug logging
-perl bin/snmp_bind9_stats.pl --config=config.ini 2>&1 | tee debug.log
+printf 'get\n.1.3.6.1.4.1.99999.1.1.1\n' | perl bin/snmp_bind9_stats.pl --config=config.ini
 
 # Check log output
 tail -f /var/log/bind9-snmp.log
@@ -367,7 +309,7 @@ tail -f /var/log/bind9-snmp.log
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Warn Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage
 
 # Run full test suite
 make test
@@ -399,13 +341,12 @@ cover -test
 ## 📚 แหล่งข้อมูลเพิ่มเติม
 
 - [เอกสารประกอบ BIND9](https://bind9.readthedocs.io/)
-- [เอกสารประกอบ Net::SNMP](https://metacpan.org/pod/Net::SNMP)
+- [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [ทะเบียน SNMP OID](http://www.oid-info.com/)
 - [Wiki ของโปรเจกต์](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ แผนพัฒนา (Roadmap)
 
-- [ ] รองรับ SNMP v3 พร้อมการยืนยันตัวตน
 - [ ] ทางเลือกตัวส่งออกข้อมูลสำหรับ Prometheus (Prometheus exporter)
 - [ ] แดชบอร์ดแสดงสถิติบนเว็บ
 - [ ] รองรับคอนเทนเนอร์ Docker

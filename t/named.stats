@@ -1,0 +1,239 @@
++++ Statistics Dump +++ (1798102332)
+++ Incoming Requests ++
+                   6 QUERY
+++ Incoming Queries ++
+                   3 A
+                   1 MX
+                   1 TXT
+                   1 AAAA
+++ Outgoing Rcodes ++
+                   1 SERVFAIL
+                   5 NXDOMAIN
+++ Outgoing Queries ++
+[View: default]
+                   1 A
+                   5 NS
+                   4 DNSKEY
+[View: _bind]
+++ Name Server Statistics ++
+                   6 IPv4 requests received
+                   6 requests with EDNS(0) received
+                   6 responses sent
+                   6 responses with EDNS(0) sent
+                   5 queries resulted in non authoritative answer
+                   1 queries resulted in SERVFAIL
+                   5 queries resulted in NXDOMAIN
+                   2 queries caused recursion
+                   1 Recursive clients high-water
+                   6 UDP queries received
+                   6 COOKIE option received
+                   6 COOKIE - client only
+                   1 synthesized a NXDOMAIN response
+++ Zone Maintenance Statistics ++
+++ Resolver Statistics ++
+[Common]
+[View: default]
+                  10 IPv4 queries sent
+                  10 IPv4 responses received
+                   1 NXDOMAIN received
+                   2 truncated responses received
+                  79 query retries
+                   7 IPv4 NS address fetches
+                   7 IPv6 NS address fetches
+                   3 IPv4 NS address fetch failed
+                   3 IPv6 NS address fetch failed
+                   3 DNSSEC validation attempted
+                   2 DNSSEC validation succeeded
+                   1 DNSSEC NX validation succeeded
+                   9 queries with RTT 10-100ms
+                   1 queries with RTT 100-500ms
+                  14 bucket size
+                   9 COOKIE send with client cookie only
+                   1 COOKIE sent with client and server cookie
+                   4 COOKIE replies received
+                   4 COOKIE client ok
+                   1 priming queries
+[View: _bind]
+                  14 bucket size
+++ Cache Statistics ++
+[View: default]
+                 220 cache hits
+                  53 cache misses
+                   5 cache hits (from query)
+                   2 cache misses (from query)
+                   0 cache records deleted due to memory exhaustion
+                   0 cache records deleted due to TTL expiration
+                   3 covering nsec returned
+                  37 cache database nodes
+                   2 cache NSEC auxiliary database nodes
+                   0 cache database hash buckets
+               48757 cache tree memory in use
+               90896 cache heap memory in use
+[View: _bind (Cache: _bind)]
+                   0 cache hits
+                   0 cache misses
+                   0 cache hits (from query)
+                   0 cache misses (from query)
+                   0 cache records deleted due to memory exhaustion
+                   0 cache records deleted due to TTL expiration
+                   0 covering nsec returned
+                   0 cache database nodes
+                   0 cache NSEC auxiliary database nodes
+                   0 cache database hash buckets
+               18842 cache tree memory in use
+                 784 cache heap memory in use
+++ Cache DB RRsets ++
+[View: default]
+                  30 A
+                   5 NS
+                   1 SOA
+                  30 AAAA
+                   2 DS
+                   7 RRSIG
+                   2 NSEC
+                   1 DNSKEY
+                   1 NXDOMAIN
+[View: _bind (Cache: _bind)]
+++ ADB stats ++
+[View: default]
+                  60 Addresses in hash table
+                  47 Names in hash table
+[View: _bind]
+++ Socket I/O Statistics ++
+                  36 UDP/IPv4 sockets opened
+                  91 UDP/IPv6 sockets opened
+                  31 TCP/IPv4 sockets opened
+                  15 TCP/IPv6 sockets opened
+                   8 UDP/IPv4 sockets closed
+                  77 UDP/IPv6 sockets closed
+                 154 UDP/IPv6 socket connect failures
+                   8 UDP/IPv4 connections established
+                   2 TCP/IPv4 connections established
+                   1 TCP/IPv4 connections accepted
+                  30 UDP/IPv4 sockets active
+                  15 UDP/IPv6 sockets active
+                  35 TCP/IPv4 sockets active
+                  17 TCP/IPv6 sockets active
+++ Per Zone Query Statistics ++
+++ Per Zone Glue Cache Statistics ++
+--- Statistics Dump --- (1798102332)
++++ Statistics Dump +++ (1798102333)
+++ Incoming Requests ++
+                   6 QUERY
+++ Incoming Queries ++
+                   3 A
+                   1 MX
+                   1 TXT
+                   1 AAAA
+++ Outgoing Rcodes ++
+                   1 SERVFAIL
+                   5 NXDOMAIN
+++ Outgoing Queries ++
+[View: default]
+                   1 A
+                   5 NS
+                   4 DNSKEY
+[View: _bind]
+++ Name Server Statistics ++
+                   6 IPv4 requests received
+                   6 requests with EDNS(0) received
+                   6 responses sent
+                   6 responses with EDNS(0) sent
+                   5 queries resulted in non authoritative answer
+                   1 queries resulted in SERVFAIL
+                   5 queries resulted in NXDOMAIN
+                   2 queries caused recursion
+                   1 Recursive clients high-water
+                   6 UDP queries received
+                   6 COOKIE option received
+                   6 COOKIE - client only
+                   1 synthesized a NXDOMAIN response
+++ Zone Maintenance Statistics ++
+++ Resolver Statistics ++
+[Common]
+[View: default]
+                  10 IPv4 queries sent
+                  10 IPv4 responses received
+                   1 NXDOMAIN received
+                   2 truncated responses received
+                  79 query retries
+                   7 IPv4 NS address fetches
+                   7 IPv6 NS address fetches
+                   3 IPv4 NS address fetch failed
+                   3 IPv6 NS address fetch failed
+                   3 DNSSEC validation attempted
+                   2 DNSSEC validation succeeded
+                   1 DNSSEC NX validation succeeded
+                   9 queries with RTT 10-100ms
+                   1 queries with RTT 100-500ms
+                  14 bucket size
+                   9 COOKIE send with client cookie only
+                   1 COOKIE sent with client and server cookie
+                   4 COOKIE replies received
+                   4 COOKIE client ok
+                   1 priming queries
+[View: _bind]
+                  14 bucket size
+++ Cache Statistics ++
+[View: default]
+                 220 cache hits
+                  53 cache misses
+                   5 cache hits (from query)
+                   2 cache misses (from query)
+                   0 cache records deleted due to memory exhaustion
+                   0 cache records deleted due to TTL expiration
+                   3 covering nsec returned
+                  37 cache database nodes
+                   2 cache NSEC auxiliary database nodes
+                   0 cache database hash buckets
+               48757 cache tree memory in use
+               90896 cache heap memory in use
+[View: _bind (Cache: _bind)]
+                   0 cache hits
+                   0 cache misses
+                   0 cache hits (from query)
+                   0 cache misses (from query)
+                   0 cache records deleted due to memory exhaustion
+                   0 cache records deleted due to TTL expiration
+                   0 covering nsec returned
+                   0 cache database nodes
+                   0 cache NSEC auxiliary database nodes
+                   0 cache database hash buckets
+               18842 cache tree memory in use
+                 784 cache heap memory in use
+++ Cache DB RRsets ++
+[View: default]
+                  30 A
+                   5 NS
+                   1 SOA
+                  30 AAAA
+                   2 DS
+                   7 RRSIG
+                   2 NSEC
+                   1 DNSKEY
+                   1 NXDOMAIN
+[View: _bind (Cache: _bind)]
+++ ADB stats ++
+[View: default]
+                  60 Addresses in hash table
+                  47 Names in hash table
+[View: _bind]
+++ Socket I/O Statistics ++
+                  36 UDP/IPv4 sockets opened
+                  91 UDP/IPv6 sockets opened
+                  31 TCP/IPv4 sockets opened
+                  15 TCP/IPv6 sockets opened
+                   8 UDP/IPv4 sockets closed
+                  77 UDP/IPv6 sockets closed
+                   1 TCP/IPv4 sockets closed
+                 154 UDP/IPv6 socket connect failures
+                   8 UDP/IPv4 connections established
+                   2 TCP/IPv4 connections established
+                   2 TCP/IPv4 connections accepted
+                  30 UDP/IPv4 sockets active
+                  15 UDP/IPv6 sockets active
+                  35 TCP/IPv4 sockets active
+                  17 TCP/IPv6 sockets active
+++ Per Zone Query Statistics ++
+++ Per Zone Glue Cache Statistics ++
+--- Statistics Dump --- (1798102333)

@@ -24,28 +24,21 @@ SNMP BIND9 Statistics는 BIND9의 내장 통계와 SNMP 기반 모니터링 인�
 - 📊 **포괄적인 통계 수집**
   - 쿼리 유형 (A, AAAA, MX, PTR, TXT 등)
   - 응답 코드 및 오류율
-  - 캐시 적중률/실패율
-  - 존 전송(Zone transfer) 통계
   - 리졸버 성능 메트릭
 
 - 🔄 **지능형 폴링**
   - 폴링 간격 구성 가능
   - 시스템 부하를 줄이는 캐싱 메커니즘
   - 강제 새로 고침 기능
-  - 통계 파일 순환(rotation) 자동 처리
 
 - 🛡️ **엔터프라이즈 환경 지원**
   - SNMP v2c 지원
-  - 사용자 지정 OID 매핑
   - 포괄적인 오류 처리
   - Log4perl을 사용한 상세 로깅
   - 안전한 종료를 위한 시그널 처리
 
 - 🔧 **유연한 구성**
   - INI 기반 구성 파일
-  - 환경 변수 지원
-  - 명령줄 매개변수 재정의
-  - 다중 BIND9 인스턴스 지원
 
 ## 📋 요구 사항
 
@@ -61,7 +54,6 @@ SNMP BIND9 Statistics는 BIND9의 내장 통계와 SNMP 기반 모니터링 인�
 ```bash
 # Required modules
 Config::IniFiles
-Net::SNMP
 File::Slurp
 Log::Log4perl
 FindBin
@@ -71,7 +63,6 @@ POSIX
 
 # Test modules (for development)
 Test::More
-Test::Warn
 File::Temp
 ```
 
@@ -85,10 +76,10 @@ git clone https://github.com/somethingwithproof/snmp-bind9-statistics.git
 cd snmp-bind9-statistics
 
 # Install Perl dependencies using CPAN
-cpan Config::IniFiles Net::SNMP File::Slurp Log::Log4perl
+cpan Config::IniFiles File::Slurp Log::Log4perl
 
 # Or using cpanm (recommended)
-cpanm Config::IniFiles Net::SNMP File::Slurp Log::Log4perl
+cpanm Config::IniFiles File::Slurp Log::Log4perl
 
 # Make the script executable
 chmod +x bin/snmp_bind9_stats.pl
@@ -118,18 +109,11 @@ rndc_command = rndc stats
 # Logging level (DEBUG, INFO, WARN, ERROR)
 log_level = INFO
 
+# Log file. Without it, messages are only shown when run in a terminal.
+log_file = /var/log/bind9-snmp.log
+
 # Statistics polling interval in seconds
 poll_interval = 300
-
-[snmp]
-# SNMP community string
-community = public
-
-# SNMP listening port
-port = 161
-
-# Agent bind address (0.0.0.0 for all interfaces)
-agent_addr = 0.0.0.0
 ```
 
 ## 🚀 사용법
@@ -159,41 +143,18 @@ CLI 사용법 및 로그 진단 메시지는 `SNMP::BIND9::I18n`을 통해 외�
 
 ### 서비스로 실행
 
-#### Systemd 서비스
-
-`/etc/systemd/system/bind9-snmp.service` 파일을 생성합니다:
-
-```ini
-[Unit]
-Description=SNMP BIND9 Statistics Agent
-After=network.target named.service
-
-[Service]
-Type=simple
-User=bind
-ExecStart=/usr/local/bin/snmp_bind9_stats.pl --config=/etc/bind9-snmp/config.ini
-Restart=on-failure
-RestartSec=10
-
-[Install]
-WantedBy=multi-user.target
-```
-
-서비스를 활성화하고 시작합니다:
-
 ```bash
-sudo systemctl daemon-reload
-sudo systemctl enable bind9-snmp
-sudo systemctl start bind9-snmp
-```
+# net-snmp's snmpd starts the script and answers SNMP requests for it.
+# Add this line to /etc/snmp/snmpd.conf, with your own paths:
+#
+#   pass_persist .1.3.6.1.4.1.99999.1 /usr/local/bin/snmp_bind9_stats.pl --config=/etc/bind9-snmp/config.ini
+#
+# The community, port and access rules are set in the same file.
+sudo systemctl restart snmpd
 
-#### Init.d 스크립트 (레거시 시스템)
-
-```bash
-sudo cp contrib/init.d/bind9-snmp /etc/init.d/
-sudo chmod +x /etc/init.d/bind9-snmp
-sudo update-rc.d bind9-snmp defaults
-sudo service bind9-snmp start
+# The user snmpd runs as (Debian-snmp on Debian and Ubuntu) must be able to run
+# the rndc command, read the statistics file and write the log file.
+sudo -u Debian-snmp rndc stats
 ```
 
 ## 📊 SNMP OID 매핑
@@ -227,7 +188,7 @@ Resolver Statistics (1.3.6.1.4.1.99999.1.3.*)
 ├── .1 = IPv4_queries_sent
 ├── .2 = IPv6_queries_sent
 ├── .3 = query_timeouts
-├── .4 = query_errors
+├── .4 = other_errors_received
 └── .5 = EDNS0_query_failures
 ```
 
@@ -262,7 +223,7 @@ prove -v t/unit/*.t
 ### 통합 테스트
 
 ```bash
-# Requires running BIND9 instance
+# Uses snmpd, snmpget and snmpwalk when they are installed
 prove -r t/integration
 
 # Test SNMP functionality
@@ -276,7 +237,7 @@ perl t/integration/02_snmp.t
 perl -I lib -MData::Dumper -e 'use SNMP::BIND9::Statistics; my $s = SNMP::BIND9::Statistics->new(); print Dumper($s->get_all_stats());'
 
 # Test SNMP agent
-snmpwalk -v2c -c public localhost:161 1.3.6.1.4.1.99999.1
+snmpwalk -v2c -c public localhost 1.3.6.1.4.1.99999.1
 ```
 
 ## 🔍 모니터링 통합
@@ -306,17 +267,7 @@ check_snmp -H localhost -C public -o 1.3.6.1.4.1.99999.1.2.5 -w 100 -c 200
    sudo chown bind:bind /var/cache/bind/named.stats
    ```
 
-2. **SNMP 포트가 이미 사용 중임**
-
-   ```bash
-   # 포트 161을 사용 중인 프로세스 확인
-   sudo netstat -tulpn | grep 161
-
-   # 구성에서 대체 포트 사용
-   port = 1161
-   ```
-
-3. **rndc 명령어 실패**
+2. **rndc 명령어 실패**
 
    ```bash
    # rndc 수동 테스트
@@ -326,20 +277,11 @@ check_snmp -H localhost -C public -o 1.3.6.1.4.1.99999.1.2.5 -w 100 -c 200
    rndc-confgen -a
    ```
 
-4. **통계가 생성되지 않음**
-
-   ```bash
-   # named.conf에서 통계 활성화
-   statistics-channels {
-       inet 127.0.0.1 port 8053 allow { 127.0.0.1; };
-   };
-   ```
-
 ### 디버그 모드
 
 ```bash
 # Run with debug logging
-perl bin/snmp_bind9_stats.pl --config=config.ini 2>&1 | tee debug.log
+printf 'get\n.1.3.6.1.4.1.99999.1.1.1\n' | perl bin/snmp_bind9_stats.pl --config=config.ini
 
 # Check log output
 tail -f /var/log/bind9-snmp.log
@@ -367,7 +309,7 @@ tail -f /var/log/bind9-snmp.log
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Warn Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage
 
 # Run full test suite
 make test
@@ -399,13 +341,12 @@ cover -test
 ## 📚 리소스
 
 - [BIND9 문서](https://bind9.readthedocs.io/)
-- [Net::SNMP 문서](https://metacpan.org/pod/Net::SNMP)
+- [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [SNMP OID 레지스트리](http://www.oid-info.com/)
 - [프로젝트 위키](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ 로드맵
 
-- [ ] 인증을 지원하는 SNMP v3 지원
 - [ ] Prometheus exporter 대안 지원
 - [ ] 웹 기반 통계 대시보드
 - [ ] Docker 컨테이너 지원

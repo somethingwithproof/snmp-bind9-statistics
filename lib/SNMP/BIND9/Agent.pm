@@ -6,190 +6,143 @@ package SNMP::BIND9::Agent;
 use strict;
 use warnings;
 use 5.010;
-use Net::SNMP qw(:snmp);
-use Log::Log4perl qw(:easy);
-use Scalar::Util qw(blessed);
+use IO::Handle;
+use Log::Log4perl     qw(:easy);
+use Scalar::Util      qw(blessed);
 use SNMP::BIND9::I18n qw(t);
 
 our $VERSION = '1.0.0';
 
-# Base OID for BIND9 statistics
 our $BASE_OID = '1.3.6.1.4.1.99999.1';
 
-# Constructor
+# Published OIDs: BASE.group.position. Only ever add to the end of a group.
+my @GROUPS = (
+    [ map { "incoming_queries_$_" } qw(A AAAA NS MX PTR TXT SOA CNAME) ],
+    [
+        map { "ns_stats_$_" }
+          qw(
+          queries_resulted_in_successful_answer
+          queries_resulted_in_authoritative_answer
+          queries_resulted_in_non_authoritative_answer
+          queries_resulted_in_nxrrset
+          queries_resulted_in_SERVFAIL
+          queries_resulted_in_NXDOMAIN
+          queries_caused_recursion
+          duplicate_queries_received
+          )
+    ],
+    [
+        map { "resolver_$_" }
+          qw(
+          IPv4_queries_sent
+          IPv6_queries_sent
+          query_timeouts
+          other_errors_received
+          EDNS0_query_failures
+          )
+    ],
+);
+
 sub new {
-    my ($class, %args) = @_;
-    
-    my $self = {
-        community  => $args{community} || 'public',
-        port       => $args{port} || 161,
-        agent_addr => $args{agent_addr} || '0.0.0.0',
-        stats      => $args{stats},
-        session    => undef,
-        running    => 0,
-        oid_map    => {},
-    };
-    
-    unless ($self->{stats} && blessed($self->{stats}) && $self->{stats}->can('get_all_stats')) {
-        ERROR(t('log.invalid_stats_object'));
+    my ( $class, %args ) = @_;
+
+    my $stats = $args{stats};
+    unless ( blessed($stats) && $stats->can('get_stat') ) {
+        ERROR( t('log.invalid_stats_object') );
         return;
     }
-    
-    bless $self, $class;
-    
-    # Initialize OID mappings
-    $self->init_oid_map();
-    
+
+    my $self = bless { stats => $stats, oids => [], oid_map => {} }, $class;
+    for my $group ( 0 .. $#GROUPS ) {
+        for my $position ( 0 .. $#{ $GROUPS[$group] } ) {
+            my $oid = join '.', $BASE_OID, $group + 1, $position + 1;
+            push @{ $self->{oids} }, $oid;
+            $self->{oid_map}{$oid} = $GROUPS[$group][$position];
+        }
+    }
+    DEBUG(
+        t(
+            'log.oid_mappings_initialized',
+            { count => scalar @{ $self->{oids} } }
+        )
+    );
     return $self;
 }
 
-# Initialize OID mappings for statistics
-sub init_oid_map {
-    my ($self) = @_;
-    
-    # Map statistics keys to OIDs
-    # Using a simple counter-based approach for OIDs
-    my $counter = 1;
-    
-    # Incoming queries
-    $self->{oid_map}{"$BASE_OID.1.$counter"} = 'incoming_queries_A';       $counter++;
-    $self->{oid_map}{"$BASE_OID.1.$counter"} = 'incoming_queries_AAAA';    $counter++;
-    $self->{oid_map}{"$BASE_OID.1.$counter"} = 'incoming_queries_NS';      $counter++;
-    $self->{oid_map}{"$BASE_OID.1.$counter"} = 'incoming_queries_MX';      $counter++;
-    $self->{oid_map}{"$BASE_OID.1.$counter"} = 'incoming_queries_PTR';     $counter++;
-    $self->{oid_map}{"$BASE_OID.1.$counter"} = 'incoming_queries_TXT';     $counter++;
-    $self->{oid_map}{"$BASE_OID.1.$counter"} = 'incoming_queries_SOA';     $counter++;
-    $self->{oid_map}{"$BASE_OID.1.$counter"} = 'incoming_queries_CNAME';   $counter++;
-    
-    # Name server statistics
-    $counter = 1;
-    $self->{oid_map}{"$BASE_OID.2.$counter"} = 'ns_stats_queries_resulted_in_successful_answer';     $counter++;
-    $self->{oid_map}{"$BASE_OID.2.$counter"} = 'ns_stats_queries_resulted_in_authoritative_answer';  $counter++;
-    $self->{oid_map}{"$BASE_OID.2.$counter"} = 'ns_stats_queries_resulted_in_non_authoritative_answer'; $counter++;
-    $self->{oid_map}{"$BASE_OID.2.$counter"} = 'ns_stats_queries_resulted_in_nxrrset';              $counter++;
-    $self->{oid_map}{"$BASE_OID.2.$counter"} = 'ns_stats_queries_resulted_in_SERVFAIL';             $counter++;
-    $self->{oid_map}{"$BASE_OID.2.$counter"} = 'ns_stats_queries_resulted_in_NXDOMAIN';             $counter++;
-    $self->{oid_map}{"$BASE_OID.2.$counter"} = 'ns_stats_queries_caused_recursion';                 $counter++;
-    $self->{oid_map}{"$BASE_OID.2.$counter"} = 'ns_stats_duplicate_queries_received';               $counter++;
-    
-    # Resolver statistics
-    $counter = 1;
-    $self->{oid_map}{"$BASE_OID.3.$counter"} = 'resolver_IPv4_queries_sent';        $counter++;
-    $self->{oid_map}{"$BASE_OID.3.$counter"} = 'resolver_IPv6_queries_sent';        $counter++;
-    $self->{oid_map}{"$BASE_OID.3.$counter"} = 'resolver_query_timeouts';           $counter++;
-    $self->{oid_map}{"$BASE_OID.3.$counter"} = 'resolver_query_errors';             $counter++;
-    $self->{oid_map}{"$BASE_OID.3.$counter"} = 'resolver_EDNS0_query_failures';     $counter++;
-    
-    DEBUG(t('log.oid_mappings_initialized', { count => scalar(keys %{$self->{oid_map}}) }));
-}
-
-# Start the SNMP agent
+# Answer snmpd's pass_persist requests until it closes the connection.
+# The protocol is described under "pass_persist" in snmpd.conf(5).
 sub run {
-    my ($self) = @_;
-    
-    INFO(t('log.snmp_starting', { addr => $self->{agent_addr}, port => $self->{port} }));
-    
-    # For demonstration purposes, we'll create a simple SNMP responder
-    # In a real implementation, you might use Net::SNMP::Agent or similar
-    
-    # Create SNMP session
-    my ($session, $error) = Net::SNMP->session(
-        -hostname  => $self->{agent_addr},
-        -port      => $self->{port},
-        -localaddr => $self->{agent_addr},
-        -localport => $self->{port},
-        -version   => 'snmpv2c',
-        -community => $self->{community},
-    );
-    
-    if (!defined $session) {
-        ERROR(t('log.snmp_session_failed', { error => $error }));
-        return;
+    my ( $self, $in, $out ) = @_;
+
+    $out->autoflush(1);
+    INFO( t('log.snmp_started') );
+
+    while ( defined( my $command = _read_line($in) ) ) {
+        last if $command eq '';
+        if ( $command eq 'PING' ) {
+            print {$out} "PONG\n";
+        }
+        elsif ( $command eq 'get' || $command eq 'getnext' ) {
+            my $oid = _read_line($in) // last;
+            print {$out} $command eq 'get'
+              ? $self->get($oid)
+              : $self->getnext($oid);
+        }
+        elsif ( $command eq 'set' ) {
+            _read_line($in) for 1 .. 2;
+            print {$out} "not-writable\n";
+        }
+        else {
+            print {$out} "NONE\n";
+        }
     }
-    
-    $self->{session} = $session;
-    $self->{running} = 1;
-    
-    INFO(t('log.snmp_started'));
-    
-    # Note: In a real implementation, you would set up an SNMP agent
-    # that listens for requests and responds with the statistics
-    # This is a simplified version for demonstration
-    
+
+    INFO( t('log.snmp_stopped') );
     return 1;
 }
 
-# Stop the SNMP agent
-sub stop {
-    my ($self) = @_;
-    
-    if ($self->{session}) {
-        $self->{session}->close();
-        $self->{session} = undef;
-    }
-    
-    $self->{running} = 0;
-    INFO(t('log.snmp_stopped'));
+sub _read_line {
+    my ($in) = @_;
+    my $line = readline $in;
+    return unless defined $line;
+    $line =~ s/\r?\n\z//;
+    return $line;
 }
 
-# Get value for an OID
-sub get_oid_value {
-    my ($self, $oid) = @_;
-    
-    if (exists $self->{oid_map}{$oid}) {
-        my $stat_key = $self->{oid_map}{$oid};
-        return $self->{stats}->get_stat($stat_key);
-    }
-    
-    return undef;
+sub get {
+    my ( $self, $oid ) = @_;
+    $oid =~ s/^\.//;
+    return "NONE\n" unless exists $self->{oid_map}{$oid};
+    return $self->_answer($oid);
 }
 
-# Handle SNMP GET request
-sub handle_get_request {
-    my ($self, $oid) = @_;
-    
-    my $value = $self->get_oid_value($oid);
-    
-    if (defined $value) {
-        DEBUG("GET $oid = $value");
-        return $value;
+sub getnext {
+    my ( $self, $oid ) = @_;
+    $oid =~ s/^\.//;
+    for my $candidate ( @{ $self->{oids} } ) {
+        return $self->_answer($candidate) if _compare( $candidate, $oid ) > 0;
     }
-    
-    DEBUG("GET $oid = NO_SUCH_NAME");
-    return NO_SUCH_NAME;
+    return "NONE\n";
 }
 
-# Handle SNMP GETNEXT request
-sub handle_getnext_request {
-    my ($self, $oid) = @_;
-    
-    # Find the next OID in sequence
-    my @oids = sort keys %{$self->{oid_map}};
-    
-    foreach my $next_oid (@oids) {
-        if ($next_oid gt $oid) {
-            my $value = $self->get_oid_value($next_oid);
-            DEBUG("GETNEXT $oid -> $next_oid = $value");
-            return ($next_oid, $value);
-        }
-    }
-    
-    DEBUG("GETNEXT $oid = END_OF_MIB");
-    return END_OF_MIB_VIEW;
+sub _answer {
+    my ( $self, $oid ) = @_;
+    my $value = $self->{stats}->get_stat( $self->{oid_map}{$oid} );
+    return "NONE\n" unless defined $value;
+
+    # Counter32 wraps; SNMP managers expect that.
+    return ".$oid\ncounter\n" . $value % 2**32 . "\n";
 }
 
-# Get all current statistics as OID/value pairs
-sub get_all_oid_values {
-    my ($self) = @_;
-    
-    my %oid_values;
-    
-    foreach my $oid (keys %{$self->{oid_map}}) {
-        my $value = $self->get_oid_value($oid);
-        $oid_values{$oid} = $value if defined $value;
+# Compare OIDs number by number, so .10 follows .9.
+sub _compare {
+    my @left  = split /\./, shift;
+    my @right = split /\./, shift;
+    while ( @left && @right ) {
+        my $order = shift(@left) <=> shift(@right);
+        return $order if $order;
     }
-    
-    return \%oid_values;
+    return @left <=> @right;
 }
 
 1;
@@ -198,51 +151,40 @@ __END__
 
 =head1 NAME
 
-SNMP::BIND9::Agent - SNMP agent for BIND9 statistics
+SNMP::BIND9::Agent - Serve BIND9 statistics to net-snmp
 
 =head1 SYNOPSIS
 
     use SNMP::BIND9::Agent;
     use SNMP::BIND9::Statistics;
-    
-    my $stats = SNMP::BIND9::Statistics->new();
+
     my $agent = SNMP::BIND9::Agent->new(
-        community => 'public',
-        port => 161,
-        stats => $stats,
+        stats => SNMP::BIND9::Statistics->new(),
     );
-    
-    $agent->run();
+    $agent->run( \*STDIN, \*STDOUT );
 
 =head1 DESCRIPTION
 
-This module implements an SNMP agent that exposes BIND9 statistics.
+Speaks the C<pass_persist> protocol of net-snmp's C<snmpd>, which handles the
+network, access control and SNMP versions.
 
 =head1 METHODS
 
-=head2 new(%args)
+=head2 new(stats => $statistics)
 
-Create a new SNMP agent.
+Create an agent for an L<SNMP::BIND9::Statistics> object.
 
-=head2 run()
+=head2 run($in, $out)
 
-Start the SNMP agent.
+Answer requests from C<$in> on C<$out> until C<$in> ends or sends an empty line.
 
-=head2 stop()
+=head2 get($oid)
 
-Stop the SNMP agent.
+The protocol answer for one OID.
 
-=head2 get_oid_value($oid)
+=head2 getnext($oid)
 
-Get the value for a specific OID.
-
-=head2 handle_get_request($oid)
-
-Handle an SNMP GET request.
-
-=head2 handle_getnext_request($oid)
-
-Handle an SNMP GETNEXT request.
+The protocol answer for the first OID after C<$oid>.
 
 =head1 AUTHOR
 
