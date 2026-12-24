@@ -56,6 +56,30 @@ subtest 'the newest complete dump wins' => sub {
         3, 'a dump still being written is ignored' );
 };
 
+subtest 'a dump that was cut off is not added to the next one' => sub {
+    my ($cut) = $dump =~ /\A(.*?\+\+ Outgoing Rcodes \+\+\n)/s;
+    is( collector()->parse( $cut . $dump )->{incoming_queries_A}, 3 );
+};
+
+subtest 'only the end of a large file is read' => sub {
+    my $path = "$dir/large";
+    write_file( $path, $dump =~ s/3 A$/9 A/mgr, "x\n" x 5000, $dump );
+    for my $tail ( 1, 100, 6000, 1_000_000 ) {
+        local $SNMP::BIND9::Statistics::TAIL_SIZE = $tail;
+        my $stats = collector( stats_file => $path );
+        is( $stats->get_stat('incoming_queries_A'), 3, "starting with $tail" );
+    }
+
+    my $parsed = 0;
+    no warnings 'redefine';
+    my $parse = \&SNMP::BIND9::Statistics::parse;
+    local *SNMP::BIND9::Statistics::parse =
+      sub { $parsed += length $_[1]; $parse->(@_) };
+    local $SNMP::BIND9::Statistics::TAIL_SIZE = 6000;
+    collector( stats_file => $path )->get_all_stats();
+    is( $parsed, 6000, 'no more than needed' );
+};
+
 subtest 'views are added up' => sub {
     my $parsed = collector()->parse(<<'DUMP');
 +++ Statistics Dump +++ (1)

@@ -70,19 +70,14 @@ sub load_config {
     my $config_file = shift;
 
     unless ( -e $config_file ) {
-        ERROR( t( 'log.config_not_found', { file => $config_file } ) );
-        exit 1;
+        die t( 'log.config_not_found', { file => $config_file } ), "\n";
     }
 
     my $cfg = Config::IniFiles->new( -file => $config_file );
     unless ($cfg) {
-        ERROR(
-            t(
-                'log.config_parse_failed',
-                { errors => join( "\n", @Config::IniFiles::errors ) }
-            )
-        );
-        exit 1;
+        die t( 'log.config_parse_failed',
+            { errors => join( "\n", @Config::IniFiles::errors ) } ),
+          "\n";
     }
 
     return $cfg;

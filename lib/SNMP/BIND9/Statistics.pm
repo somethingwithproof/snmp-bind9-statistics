@@ -13,6 +13,9 @@ use SNMP::BIND9::I18n qw(t);
 
 our $VERSION = '1.0.0';
 
+# How much of the end of the statistics file to read first.
+our $TAIL_SIZE = 256 * 1024;
+
 # Sections of the dump and the prefix their counters get.
 my %PREFIX = (
     'Incoming Queries'            => 'incoming_queries',
@@ -49,9 +52,9 @@ sub collect_stats {
     $self->{last_attempt} = $now;
     $self->{cache}        = undef;
 
-    # Standard output belongs to the SNMP protocol, so keep the command off it.
+    # Standard input and output belong to the SNMP protocol.
     DEBUG("Executing: $self->{rndc_command}");
-    if ( system("{ $self->{rndc_command}\n} 1>&2") != 0 ) {
+    if ( system("{ $self->{rndc_command}\n} </dev/null 1>&2") != 0 ) {
         WARN( t('log.rndc_failed') );
         return;
     }
@@ -62,13 +65,11 @@ sub collect_stats {
         return;
     }
 
-    my $content = eval { read_file( $self->{stats_file} ) };
-    if ( !defined $content ) {
-        ERROR( t( 'log.stats_read_failed', { error => "$@" } ) );
+    $self->{cache} = eval { $self->_read_newest_dump() };
+    if ($@) {
+        ERROR( t( 'log.stats_read_failed', { error => $@ } ) );
         return;
     }
-
-    $self->{cache} = $self->parse($content);
     DEBUG(
         t(
             'log.parsed_stats',
@@ -78,19 +79,36 @@ sub collect_stats {
     return $self->{cache};
 }
 
-# Read the newest dump in the text of a statistics file. BIND appends a dump on
-# every "rndc stats" and leaves out counters that are zero. Returns undef when
-# the text holds no complete dump.
+# BIND appends a dump on every "rndc stats" and never shortens the file, so
+# read backwards from the end, in growing steps, until a dump is found.
+sub _read_newest_dump {
+    my ($self) = @_;
+
+    open my $file, '<', $self->{stats_file} or die "$!\n";
+    my $size = -s $file;
+    for ( my $length = $TAIL_SIZE ; ; $length *= 4 ) {
+        my $start = $length < $size ? $size - $length : 0;
+        seek $file, $start, 0 or die "$!\n";
+        local $/ = undef;
+        my $stats = $self->parse( readline($file) // '' );
+        return $stats if $stats || !$start;
+    }
+}
+
+# Read the newest complete dump in some text. BIND leaves out counters that are
+# zero. Returns undef when there is no complete dump.
 sub parse {
     my ( $self, $content ) = @_;
 
-    my @dumps = $content =~
-/^\+\+\+ Statistics Dump \+\+\+ \(\d+\)\n(.*?)^--- Statistics Dump ---/msg;
-    return unless @dumps;
+    # A dump that was cut off, by a full disk for example, has no last line.
+    my ( undef, @dumps ) =
+      split /^\+\+\+ Statistics Dump \+\+\+ \(\d+\)\n/m, $content;
+    my ($dump) = grep { /^--- Statistics Dump ---/m } reverse @dumps;
+    return unless defined $dump;
 
     my %stats;
     my $prefix;
-    for my $line ( split /\n/, $dumps[-1] ) {
+    for my $line ( split /\n/, $dump ) {
         if ( $line =~ /^\+\+ (.+) \+\+$/ ) {
             $prefix = $PREFIX{$1};
         }

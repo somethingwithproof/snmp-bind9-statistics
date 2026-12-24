@@ -43,7 +43,7 @@ sub script {
 
 my ( $answer, $status ) = script(
     "PING\nget\n$BASE.1.1\ngetnext\n$BASE.1.1\n",
-    config('echo text on standard output')
+    config('cat; echo text on standard output')
 );
 is( $answer, "PONG\n$BASE.1.1\ncounter\n3\n$BASE.1.2\ncounter\n1\n",
     'only protocol answers reach snmpd, not logs or output of rndc' );
@@ -63,6 +63,7 @@ is( $answer, "$BASE.1.1\ncounter\n3\n", 'stays silent without a log file' );
 
 ( $answer, $status ) = script( '', "--config=$dir/missing.ini" );
 isnt( $status, 0, 'a missing configuration file is an error' );
+like( $answer, qr/missing\.ini/, 'and is named' );
 
 ( $answer, $status ) = script( '', '--version' );
 like( $answer, qr/1\.0\.0/, '--version' );

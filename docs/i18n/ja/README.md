@@ -149,12 +149,18 @@ CLI の使用方法およびログ診断は、`SNMP::BIND9::I18n` 経由で外�
 #
 #   pass_persist .1.3.6.1.4.1.99999.1 /usr/local/bin/snmp_bind9_stats.pl --config=/etc/bind9-snmp/config.ini
 #
-# The community, port and access rules are set in the same file.
+# The community, port and access rules are set in the same file. The default
+# rules of Debian and Ubuntu only show the system group, so also allow these OIDs:
+#
+#   rocommunity public 127.0.0.1 .1.3.6.1.4.1.99999.1
 sudo systemctl restart snmpd
 
 # The user snmpd runs as (Debian-snmp on Debian and Ubuntu) must be able to run
 # the rndc command, read the statistics file and write the log file.
 sudo -u Debian-snmp rndc stats
+
+# BIND adds to the statistics file on every poll and never shortens it.
+# Rotate it, for example with logrotate.
 ```
 
 ## 📊 SNMP OID マッピング
