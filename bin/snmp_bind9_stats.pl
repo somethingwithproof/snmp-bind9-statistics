@@ -69,15 +69,27 @@ sub parse_options {
 sub load_config {
     my $config_file = shift;
 
-    unless ( -e $config_file ) {
+    unless ( -f $config_file ) {
         die t( 'log.config_not_found', { file => $config_file } ), "\n";
     }
 
     my $cfg = Config::IniFiles->new( -file => $config_file );
     unless ($cfg) {
-        die t( 'log.config_parse_failed',
-            { errors => join( "\n", @Config::IniFiles::errors ) } ),
+        die t(
+            'log.config_parse_failed',
+            { errors => join( "\n", $config_file, @Config::IniFiles::errors ) }
+          ),
           "\n";
+    }
+
+    my %allowed = (
+        log_level     => qr/^(?:ALL|TRACE|DEBUG|INFO|WARN|ERROR|FATAL|OFF)$/,
+        poll_interval => qr/^[1-9]\d*$/,
+    );
+    for my $name ( sort keys %allowed ) {
+        my $value = $cfg->val( 'general', $name );
+        next if !defined $value || $value =~ $allowed{$name};
+        die "$config_file: '$value' is not a valid $name\n";
     }
 
     return $cfg;

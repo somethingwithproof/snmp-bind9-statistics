@@ -68,6 +68,18 @@ is( $answer, "$BASE.1.1\ncounter\n3\n", 'stays silent without a log file' );
 isnt( $status, 0, 'a missing configuration file is an error' );
 like( $answer, qr/missing\.ini/, 'and is named' );
 
+for my $line ( 'log_level = VERBOSE', 'poll_interval = 5m', 'poll_interval = 0' ) {
+    write_file( "$dir/bad.ini", "[general]\n$line\n" );
+    ( $answer, $status ) = script( '', "--config=$dir/bad.ini" );
+    isnt( $status, 0, "'$line' is an error" );
+    my ( $name, $value ) = split / = /, $line;
+    like( $answer, qr/bad\.ini: '$value' is not a valid $name/, 'and is explained' );
+}
+
+write_file( "$dir/bad.ini", '' );
+( $answer, $status ) = script( '', "--config=$dir/bad.ini" );
+like( $answer, qr/bad\.ini/, 'an empty configuration file is named' );
+
 ( $answer, $status ) = script( '', '--version' );
 like( $answer, qr/1\.0\.0/, '--version' );
 
