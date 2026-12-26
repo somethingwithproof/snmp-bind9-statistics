@@ -53,8 +53,7 @@ jobs:
         REQUIRE_SNMPD: '1'
       run: |
         perl Makefile.PL
-        make
-        prove -r t
+        make test
 
   lint:
     runs-on: ubuntu-latest
