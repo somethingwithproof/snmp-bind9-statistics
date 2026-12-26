@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -142,7 +142,7 @@ poll_interval = 300
 
 ### Lokalisierung
 
-CLI-Hilfe und Protokolldiagnosen unterstützen 45 Gebietsschemata (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) ohne externe CPAN-Abhängigkeiten über `SNMP::BIND9::I18n`. Die Auflösung berücksichtigt `--lang`, dann `LC_ALL`, `LC_MESSAGES` und `LANG`, mit Fallback auf `en`. SNMP-OIDs, Protokoll-Tokens und numerische Metrikwerte bleiben in allen Gebietsschemata unverändert.
+CLI-Hilfe und Protokolldiagnosen unterstützen 48 Gebietsschemata (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) ohne externe CPAN-Abhängigkeiten über `SNMP::BIND9::I18n`. Die Auflösung berücksichtigt `--lang`, dann `LC_ALL`, `LC_MESSAGES` und `LANG`, mit Fallback auf `en`. SNMP-OIDs, Protokoll-Tokens und numerische Metrikwerte bleiben in allen Gebietsschemata unverändert.
 
 ### Betrieb als Dienst
 
@@ -318,13 +318,13 @@ Beiträge sind willkommen! Reichen Sie gerne einen Pull Request ein.
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Lizenz
@@ -352,7 +352,6 @@ Details zum Melden von Sicherheitslücken finden Sie in unserer [Sicherheitsrich
 - [BIND9-Dokumentation](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [SNMP-OID-Verzeichnis](http://www.oid-info.com/)
-- [Projekt-Wiki](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Roadmap
 

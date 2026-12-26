@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -142,7 +142,7 @@ poll_interval = 300
 
 ### Lokalisering
 
-CLI-användning och loggdiagnostik har stöd för 45 språkversioner (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) utan några externa CPAN-beroenden via `SNMP::BIND9::I18n`. Upplösningen tar hänsyn till `--lang`, sedan `LC_ALL`, `LC_MESSAGES` och `LANG`, och faller tillbaka till `en`. SNMP-OID:er, protokollmarkörer och numeriska mätvärden förblir oförändrade på alla språk.
+CLI-användning och loggdiagnostik har stöd för 48 språkversioner (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) utan några externa CPAN-beroenden via `SNMP::BIND9::I18n`. Upplösningen tar hänsyn till `--lang`, sedan `LC_ALL`, `LC_MESSAGES` och `LANG`, och faller tillbaka till `en`. SNMP-OID:er, protokollmarkörer och numeriska mätvärden förblir oförändrade på alla språk.
 
 ### Köra som en tjänst
 
@@ -318,13 +318,13 @@ Bidrag är välkomna! Skicka gärna in en Pull Request.
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Licens
@@ -352,7 +352,6 @@ Se vår [säkerhetspolicy](../../../SECURITY.md) för information om hur du rapp
 - [Dokumentation för BIND9](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [SNMP OID-register](http://www.oid-info.com/)
-- [Projektets wiki](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Färdplan
 

@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -142,7 +142,7 @@ poll_interval = 300
 
 ### 本地化
 
-CLI 用法说明和日志诊断信息通过 `SNMP::BIND9::I18n` 支持 45 种语言区域（`en`、`de`、`es`、`fr`、`it`、`pt-BR`、`nl`、`ru`、`uk`、`ja`、`ko`、`zh-CN`、`zh-TW`、`ar`、`hi`、`pl`、`tr`、`sv`、`vi`、`id`、`af-ZA`、`am-ET`、`ar-EG`、`ar-MA`、`fr-MA`、`fr-SN`、`ha-NG`、`ig-NG`、`mg-MG`、`rw-RW`、`so-SO`、`sw-KE`、`xh-ZA`、`yo-NG`、`zu-ZA`、`bn`、`fa`、`he`、`mr`、`ta`、`te`、`th`、`ur`、`ms`、`fil`），无需任何外部 CPAN 依赖。语言解析顺序依次遵循 `--lang`、`LC_ALL`、`LC_MESSAGES` 和 `LANG`，最终回退至 `en`。在所有语言区域中，SNMP OID、协议标识和数值型指标均保持不变。
+CLI 用法说明和日志诊断信息通过 `SNMP::BIND9::I18n` 支持 48 种语言区域（`en`、`de`、`es`、`fr`、`it`、`pt-BR`、`nl`、`ru`、`uk`、`ja`、`ko`、`zh-CN`、`zh-TW`、`ar`、`hi`、`pl`、`tr`、`sv`、`vi`、`id`、`af-ZA`、`am-ET`、`ar-EG`、`ar-MA`、`fr-MA`、`fr-SN`、`ha-NG`、`ig-NG`、`mg-MG`、`rw-RW`、`so-SO`、`sw-KE`、`xh-ZA`、`yo-NG`、`zu-ZA`、`bn`、`fa`、`he`、`mr`、`ta`、`te`、`th`、`ur`、`ms`、`fil`、`bs`、`hr`、`sr`），无需任何外部 CPAN 依赖。语言解析顺序依次遵循 `--lang`、`LC_ALL`、`LC_MESSAGES` 和 `LANG`，最终回退至 `en`。在所有语言区域中，SNMP OID、协议标识和数值型指标均保持不变。
 
 ### 作为服务运行
 
@@ -318,13 +318,13 @@ tail -f /var/log/bind9-snmp.log
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 许可证
@@ -352,7 +352,6 @@ cover -test
 - [BIND9 文档](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [SNMP OID 注册表](http://www.oid-info.com/)
-- [项目 Wiki](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ 路线图
 

@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -142,7 +142,7 @@ poll_interval = 300
 
 ### Localização
 
-O uso da CLI e os diagnósticos de log oferecem suporte a 45 localidades (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) sem dependências externas do CPAN por meio de `SNMP::BIND9::I18n`. A resolução respeita `--lang`, depois `LC_ALL`, `LC_MESSAGES` e `LANG`, recorrendo a `en` como fallback. Os OIDs SNMP, tokens de protocolo e valores numéricos de métricas permanecem inalterados em todas as localidades.
+O uso da CLI e os diagnósticos de log oferecem suporte a 48 localidades (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) sem dependências externas do CPAN por meio de `SNMP::BIND9::I18n`. A resolução respeita `--lang`, depois `LC_ALL`, `LC_MESSAGES` e `LANG`, recorrendo a `en` como fallback. Os OIDs SNMP, tokens de protocolo e valores numéricos de métricas permanecem inalterados em todas as localidades.
 
 ### Executando como serviço
 
@@ -318,13 +318,13 @@ Contribuições são bem-vindas! Sinta-se à vontade para enviar um Pull Request
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Licença
@@ -352,7 +352,6 @@ Consulte nossa [Política de Segurança](../../../SECURITY.md) para detalhes sob
 - [Documentação do BIND9](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [Registro de OIDs SNMP](http://www.oid-info.com/)
-- [Wiki do projeto](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Roteiro
 

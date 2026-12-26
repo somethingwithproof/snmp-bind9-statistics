@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -142,7 +142,7 @@ poll_interval = 300
 
 ### لوکلائزیشن
 
-CLI استعمال اور لاگ تشخیصی پیغامات `SNMP::BIND9::I18n` کے ذریعے صفر بیرونی CPAN انحصاریت کے ساتھ 45 لوکیلز (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) کی معاونت کرتے ہیں۔ ریزولوشن `--lang`، پھر `LC_ALL`، `LC_MESSAGES`، اور `LANG` کو ترجیح دیتی ہے، اور آخر میں `en` پر واپس آتی ہے۔ SNMP OIDs، پروٹوکول ٹوکنز، اور عددی میٹرک اقدار تمام لوکیلز میں برقرار رہتی ہیں۔
+CLI استعمال اور لاگ تشخیصی پیغامات `SNMP::BIND9::I18n` کے ذریعے صفر بیرونی CPAN انحصاریت کے ساتھ 48 لوکیلز (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) کی معاونت کرتے ہیں۔ ریزولوشن `--lang`، پھر `LC_ALL`، `LC_MESSAGES`، اور `LANG` کو ترجیح دیتی ہے، اور آخر میں `en` پر واپس آتی ہے۔ SNMP OIDs، پروٹوکول ٹوکنز، اور عددی میٹرک اقدار تمام لوکیلز میں برقرار رہتی ہیں۔
 
 ### سروس کے طور پر چلانا
 
@@ -318,13 +318,13 @@ tail -f /var/log/bind9-snmp.log
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 لائسنس
@@ -352,7 +352,6 @@ cover -test
 - [BIND9 دستاویزات](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [SNMP OID رجسٹری](http://www.oid-info.com/)
-- [پروجیکٹ وکی](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ روڈ میپ
 

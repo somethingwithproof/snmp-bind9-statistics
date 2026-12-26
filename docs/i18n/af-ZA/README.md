@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -142,7 +142,7 @@ poll_interval = 300
 
 ### Lokalisering
 
-CLI-gebruik en logboekdiagnostiek ondersteun 45 lokale (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) met nul eksterne CPAN-afhanklikhede via `SNMP::BIND9::I18n`. Oplossing eerbiedig `--lang`, dan `LC_ALL`, `LC_MESSAGES` en `LANG`, en val terug na `en`. SNMP OID's, protokoltokens en numeriese metriekwaardes bly onveranderd oor alle lokale heen.
+CLI-gebruik en logboekdiagnostiek ondersteun 48 lokale (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) met nul eksterne CPAN-afhanklikhede via `SNMP::BIND9::I18n`. Oplossing eerbiedig `--lang`, dan `LC_ALL`, `LC_MESSAGES` en `LANG`, en val terug na `en`. SNMP OID's, protokoltokens en numeriese metriekwaardes bly onveranderd oor alle lokale heen.
 
 ### Uitvoering as 'n diens
 
@@ -318,13 +318,13 @@ Bydraes is welkom! Dien gerus 'n Pull Request in.
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Lisensie
@@ -352,7 +352,6 @@ Sien asseblief ons [Sekuriteitsbeleid](../../../SECURITY.md) vir besonderhede oo
 - [BIND9-dokumentasie](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [SNMP OID-register](http://www.oid-info.com/)
-- [Projek-wiki](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Padkaart
 

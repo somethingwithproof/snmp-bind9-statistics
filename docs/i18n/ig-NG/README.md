@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -142,7 +142,7 @@ poll_interval = 300
 
 ### Nsụgharị Mpaghara
 
-Ojiji CLI na nchọpụta ndekọ na-akwado asụsụ mpaghara 45 (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) n'enweghị ndabere CPAN ọ bụla dị n'èzí site na `SNMP::BIND9::I18n`. Nchọpụta asụsụ na-asọpụrụ `--lang`, mgbe ahụ `LC_ALL`, `LC_MESSAGES`, na `LANG`, na-alaghachi na `en` ma ọ bụrụ na enweghị. SNMP OIDs, akara usoro nkwurịta okwu, na ọnụọgụ metric anaghị agbanwe n'asụsụ mpaghara niile.
+Ojiji CLI na nchọpụta ndekọ na-akwado asụsụ mpaghara 48 (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) n'enweghị ndabere CPAN ọ bụla dị n'èzí site na `SNMP::BIND9::I18n`. Nchọpụta asụsụ na-asọpụrụ `--lang`, mgbe ahụ `LC_ALL`, `LC_MESSAGES`, na `LANG`, na-alaghachi na `en` ma ọ bụrụ na enweghị. SNMP OIDs, akara usoro nkwurịta okwu, na ọnụọgụ metric anaghị agbanwe n'asụsụ mpaghara niile.
 
 ### Ịgba Ya Dị Ka Ọrụ Sistemụ
 
@@ -318,13 +318,13 @@ A na-anabata ntinye aka! Biko nwee obi ụtọ izipu Pull Request.
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Akwụkwọ Ikike
@@ -352,7 +352,6 @@ Biko lee [Amụma Nchekwa](../../../SECURITY.md) anyị maka nkọwa gbasara ị
 - [Akwụkwọ Ntụziaka BIND9](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [Ndebanye Aha SNMP OID](http://www.oid-info.com/)
-- [Wiki Ọrụ](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Atụmatụ Ọdịnihu
 

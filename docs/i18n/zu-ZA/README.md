@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -142,7 +142,7 @@ poll_interval = 300
 
 ### Ukwenza kube okwendawo
 
-Ukusetshenziswa kwe-CLI nokuhlolwa kwamalogi kusekela izilimi ezingu-45 (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) ngaphandle kokuncika kwangaphandle kwe-CPAN nge-`SNMP::BIND9::I18n`. Ukuxazululwa kuhlonipha i-`--lang`, bese kuba yi-`LC_ALL`, `LC_MESSAGES`, kanye ne-`LANG`, kubuyele emuva ku-`en`. Ama-OID e-SNMP, amathokheni ephrothokholi, kanye namanani ezinombolo zamamethrikhi kuhlala kungashintshile kuzo zonke izilimi.
+Ukusetshenziswa kwe-CLI nokuhlolwa kwamalogi kusekela izilimi ezingu-48 (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) ngaphandle kokuncika kwangaphandle kwe-CPAN nge-`SNMP::BIND9::I18n`. Ukuxazululwa kuhlonipha i-`--lang`, bese kuba yi-`LC_ALL`, `LC_MESSAGES`, kanye ne-`LANG`, kubuyele emuva ku-`en`. Ama-OID e-SNMP, amathokheni ephrothokholi, kanye namanani ezinombolo zamamethrikhi kuhlala kungashintshile kuzo zonke izilimi.
 
 ### Ukusebenza Njengesevisi
 
@@ -318,13 +318,13 @@ Iminikelo yamukelekile! Sicela uzizwe ukhululekile ukuthumela i-Pull Request.
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Ilayisensi
@@ -352,7 +352,6 @@ Sicela ubheke [Inqubomgomo yethu Yokuphepha](../../../SECURITY.md) ngemininingwa
 - [Imibhalo ye-BIND9](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [Irejista ye-SNMP OID](http://www.oid-info.com/)
-- [I-Wiki Yephrojekthi](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Uhlelo Lwendlela
 

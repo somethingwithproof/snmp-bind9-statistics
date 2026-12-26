@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -142,7 +142,7 @@ poll_interval = 300
 
 ### የቋንቋ ድጋፍ
 
-የCLI አጠቃቀም እና የመዝገብ ምርመራ መልዕክቶች ያለ ምንም ውጫዊ የCPAN ጥገኝነት በ`SNMP::BIND9::I18n` በኩል 45 ቋንቋዎችን (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) ይደግፋሉ። የቋንቋ አፈታት መጀመሪያ `--lang`ን፣ ቀጥሎ `LC_ALL`፣ `LC_MESSAGES` እና `LANG`ን ያከብራል፤ ካልተገኘ ወደ `en` ይመለሳል። የSNMP OIDዎች፣ የፕሮቶኮል ቶከኖች እና የቁጥር መለኪያ እሴቶች በሁሉም ቋንቋዎች ሳይለወጡ ይቆያሉ።
+የCLI አጠቃቀም እና የመዝገብ ምርመራ መልዕክቶች ያለ ምንም ውጫዊ የCPAN ጥገኝነት በ`SNMP::BIND9::I18n` በኩል 48 ቋንቋዎችን (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) ይደግፋሉ። የቋንቋ አፈታት መጀመሪያ `--lang`ን፣ ቀጥሎ `LC_ALL`፣ `LC_MESSAGES` እና `LANG`ን ያከብራል፤ ካልተገኘ ወደ `en` ይመለሳል። የSNMP OIDዎች፣ የፕሮቶኮል ቶከኖች እና የቁጥር መለኪያ እሴቶች በሁሉም ቋንቋዎች ሳይለወጡ ይቆያሉ።
 
 ### እንደ አገልግሎት ማስኬድ
 
@@ -318,13 +318,13 @@ tail -f /var/log/bind9-snmp.log
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 ፈቃድ
@@ -352,7 +352,6 @@ cover -test
 - [የBIND9 ሰነድ](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [የSNMP OID መዝገብ](http://www.oid-info.com/)
-- [የፕሮጀክት Wiki](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ የወደፊት ዕቅድ
 

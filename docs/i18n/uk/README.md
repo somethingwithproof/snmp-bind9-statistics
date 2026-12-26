@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -142,7 +142,7 @@ poll_interval = 300
 
 ### Локалізація
 
-Довідка CLI та діагностичні повідомлення журналу підтримують 45 локалей (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) без жодних зовнішніх залежностей CPAN через `SNMP::BIND9::I18n`. Визначення локалі враховує `--lang`, далі `LC_ALL`, `LC_MESSAGES` і `LANG`, із резервним переходом до `en`. SNMP OID, токени протоколу та числові значення метрик залишаються незмінними в усіх локалях.
+Довідка CLI та діагностичні повідомлення журналу підтримують 48 локалей (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) без жодних зовнішніх залежностей CPAN через `SNMP::BIND9::I18n`. Визначення локалі враховує `--lang`, далі `LC_ALL`, `LC_MESSAGES` і `LANG`, із резервним переходом до `en`. SNMP OID, токени протоколу та числові значення метрик залишаються незмінними в усіх локалях.
 
 ### Запуск як сервісу
 
@@ -318,13 +318,13 @@ tail -f /var/log/bind9-snmp.log
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Ліцензія
@@ -352,7 +352,6 @@ cover -test
 - [Документація BIND9](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [Реєстр SNMP OID](http://www.oid-info.com/)
-- [Вікі проєкту](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ План розвитку
 

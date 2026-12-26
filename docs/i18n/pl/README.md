@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -142,7 +142,7 @@ poll_interval = 300
 
 ### Lokalizacja
 
-Komunikaty użycia CLI oraz diagnostyka logów obsługują 45 ustawień regionalnych (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) bez żadnych zewnętrznych zależności CPAN poprzez `SNMP::BIND9::I18n`. Rozpoznawanie uwzględnia kolejno `--lang`, następnie `LC_ALL`, `LC_MESSAGES` oraz `LANG`, z powrotem do `en`. Identyfikatory SNMP OID, tokeny protokołów oraz numeryczne wartości metryk pozostają niezmienione we wszystkich lokalizacjach.
+Komunikaty użycia CLI oraz diagnostyka logów obsługują 48 ustawień regionalnych (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) bez żadnych zewnętrznych zależności CPAN poprzez `SNMP::BIND9::I18n`. Rozpoznawanie uwzględnia kolejno `--lang`, następnie `LC_ALL`, `LC_MESSAGES` oraz `LANG`, z powrotem do `en`. Identyfikatory SNMP OID, tokeny protokołów oraz numeryczne wartości metryk pozostają niezmienione we wszystkich lokalizacjach.
 
 ### Uruchamianie jako usługa
 
@@ -318,13 +318,13 @@ Wszelki wkład jest mile widziany! Zachęcamy do przesyłania Pull Requestów.
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Licencja
@@ -352,7 +352,6 @@ Zobacz naszą [Politykę bezpieczeństwa](../../../SECURITY.md), aby uzyskać sz
 - [Dokumentacja BIND9](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [Rejestr OID SNMP](http://www.oid-info.com/)
-- [Wiki projektu](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Plan rozwoju
 

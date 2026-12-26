@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -318,13 +318,13 @@ Doprinosi su dobrodošli! Slobodno pošaljite Pull Request.
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Licenca
@@ -352,7 +352,6 @@ Molimo pogledajte našu [Sigurnosnu politiku](../../../SECURITY.md) za detalje o
 - [BIND9 dokumentacija](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [SNMP OID registar](http://www.oid-info.com/)
-- [Wiki projekta](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Plan razvoja
 
