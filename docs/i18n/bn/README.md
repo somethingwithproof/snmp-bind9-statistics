@@ -136,7 +136,7 @@ poll_interval = 300
 # Show version
 ./bin/snmp_bind9_stats.pl --version
 
-# Display localized CLI help (supports 45 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
+# Display localized CLI help (supports 48 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
 ./bin/snmp_bind9_stats.pl --lang=de --help
 ```
 
