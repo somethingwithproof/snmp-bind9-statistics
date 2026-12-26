@@ -36,6 +36,7 @@ WriteMakefile(
         'Getopt::Long'     => '2.42',
         'Pod::Usage'       => '1.63',
     },
+    test  => { TESTS => 't/unit/*.t t/integration/*.t' },
     dist  => { COMPRESS => 'gzip -9f', SUFFIX => 'gz', },
     clean => { FILES => 'SNMP-BIND9-Statistics-*' },
     META_MERGE => {

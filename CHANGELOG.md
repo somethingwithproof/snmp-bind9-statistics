@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   previous agent never replied to SNMP requests.
 - When BIND gives no statistics, there is no value instead of 0.
 - Only the end of the statistics file is read, because BIND never shortens it.
+- `make test` runs the tests. It found none before and still passed.
 
 ### Changed
 - The community, port and access rules now belong in `snmpd.conf`. The `[snmp]`
