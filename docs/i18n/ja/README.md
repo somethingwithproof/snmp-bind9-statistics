@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -136,13 +136,13 @@ poll_interval = 300
 # Show version
 ./bin/snmp_bind9_stats.pl --version
 
-# Display localized CLI help (supports 45 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
+# Display localized CLI help (supports 48 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
 ./bin/snmp_bind9_stats.pl --lang=de --help
 ```
 
 ### ローカライズ
 
-CLI の使用方法およびログ診断は、`SNMP::BIND9::I18n` 経由で外部 CPAN 依存関係なしに 45 ロケール（`en`、`de`、`es`、`fr`、`it`、`pt-BR`、`nl`、`ru`、`uk`、`ja`、`ko`、`zh-CN`、`zh-TW`、`ar`、`hi`、`pl`、`tr`、`sv`、`vi`、`id`、`af-ZA`、`am-ET`、`ar-EG`、`ar-MA`、`fr-MA`、`fr-SN`、`ha-NG`、`ig-NG`、`mg-MG`、`rw-RW`、`so-SO`、`sw-KE`、`xh-ZA`、`yo-NG`、`zu-ZA`、`bn`、`fa`、`he`、`mr`、`ta`、`te`、`th`、`ur`、`ms`、`fil`）に対応しています。ロケールの解決は `--lang`、`LC_ALL`、`LC_MESSAGES`、`LANG` の順で優先し、該当がない場合は `en` にフォールバックします。SNMP OID、プロトコルトークン、および数値メトリクス値はすべてのロケールで変更されません。
+CLI の使用方法およびログ診断は、`SNMP::BIND9::I18n` 経由で外部 CPAN 依存関係なしに 48 ロケール（`en`、`de`、`es`、`fr`、`it`、`pt-BR`、`nl`、`ru`、`uk`、`ja`、`ko`、`zh-CN`、`zh-TW`、`ar`、`hi`、`pl`、`tr`、`sv`、`vi`、`id`、`af-ZA`、`am-ET`、`ar-EG`、`ar-MA`、`fr-MA`、`fr-SN`、`ha-NG`、`ig-NG`、`mg-MG`、`rw-RW`、`so-SO`、`sw-KE`、`xh-ZA`、`yo-NG`、`zu-ZA`、`bn`、`fa`、`he`、`mr`、`ta`、`te`、`th`、`ur`、`ms`、`fil`、`bs`、`hr`、`sr`）に対応しています。ロケールの解決は `--lang`、`LC_ALL`、`LC_MESSAGES`、`LANG` の順で優先し、該当がない場合は `en` にフォールバックします。SNMP OID、プロトコルトークン、および数値メトリクス値はすべてのロケールで変更されません。
 
 ### サービスとしての実行
 
@@ -318,13 +318,13 @@ tail -f /var/log/bind9-snmp.log
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 ライセンス
@@ -352,7 +352,6 @@ cover -test
 - [BIND9 ドキュメント](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [SNMP OID レジストリ](http://www.oid-info.com/)
-- [プロジェクト Wiki](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ ロードマップ
 

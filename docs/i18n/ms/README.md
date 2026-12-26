@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -136,13 +136,13 @@ poll_interval = 300
 # Show version
 ./bin/snmp_bind9_stats.pl --version
 
-# Display localized CLI help (supports 45 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
+# Display localized CLI help (supports 48 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
 ./bin/snmp_bind9_stats.pl --lang=de --help
 ```
 
 ### Penyetempatan
 
-Penggunaan CLI dan diagnostik log menyokong 45 lokal (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) tanpa kebergantungan CPAN luaran melalui `SNMP::BIND9::I18n`. Peleraian mematuhi `--lang`, kemudian `LC_ALL`, `LC_MESSAGES`, dan `LANG`, dengan sandaran kepada `en`. OID SNMP, token protokol, dan nilai metrik berangka kekal tidak berubah merentas semua lokal.
+Penggunaan CLI dan diagnostik log menyokong 48 lokal (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) tanpa kebergantungan CPAN luaran melalui `SNMP::BIND9::I18n`. Peleraian mematuhi `--lang`, kemudian `LC_ALL`, `LC_MESSAGES`, dan `LANG`, dengan sandaran kepada `en`. OID SNMP, token protokol, dan nilai metrik berangka kekal tidak berubah merentas semua lokal.
 
 ### Menjalankan sebagai Perkhidmatan
 
@@ -318,13 +318,13 @@ Sumbangan amat dialu-alukan! Sila hantarkan Pull Request.
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Lesen
@@ -352,7 +352,6 @@ Sila lihat [Dasar Keselamatan](../../../SECURITY.md) kami untuk butiran mengenai
 - [Dokumentasi BIND9](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [Pendaftar OID SNMP](http://www.oid-info.com/)
-- [Wiki Projek](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Pelan Hala Tuju
 

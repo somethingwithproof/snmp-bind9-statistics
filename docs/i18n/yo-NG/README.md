@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -136,13 +136,13 @@ poll_interval = 300
 # Show version
 ./bin/snmp_bind9_stats.pl --version
 
-# Display localized CLI help (supports 45 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
+# Display localized CLI help (supports 48 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
 ./bin/snmp_bind9_stats.pl --lang=de --help
 ```
 
 ### Ìtúmọ̀ Èdè Àdúgbò
 
-Ìlò CLI àti àwọn àyẹ̀wò àkọsílẹ̀ ń ṣe àtìlẹ́yìn fún àwọn èdè àdúgbò 45 (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) láìsí ìgbẹ́kẹ̀lé CPAN ìta kankan nípasẹ̀ `SNMP::BIND9::I18n`. Ìpinnu èdè máa ń bọ̀wọ̀ fún `--lang`, lẹ́yìn náà `LC_ALL`, `LC_MESSAGES`, àti `LANG`, tí ó sì ń padà sí `en`. Àwọn OID SNMP, àwọn àmì ìlànà ìbánisọ̀rọ̀, àti àwọn iye òṣùwọ̀n nọ́ńbà kò yí padà káàkiri gbogbo àwọn èdè àdúgbò.
+Ìlò CLI àti àwọn àyẹ̀wò àkọsílẹ̀ ń ṣe àtìlẹ́yìn fún àwọn èdè àdúgbò 48 (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) láìsí ìgbẹ́kẹ̀lé CPAN ìta kankan nípasẹ̀ `SNMP::BIND9::I18n`. Ìpinnu èdè máa ń bọ̀wọ̀ fún `--lang`, lẹ́yìn náà `LC_ALL`, `LC_MESSAGES`, àti `LANG`, tí ó sì ń padà sí `en`. Àwọn OID SNMP, àwọn àmì ìlànà ìbánisọ̀rọ̀, àti àwọn iye òṣùwọ̀n nọ́ńbà kò yí padà káàkiri gbogbo àwọn èdè àdúgbò.
 
 ### Ṣíṣiṣẹ́ Gẹ́gẹ́ bí Iṣẹ́ Ètò
 
@@ -318,13 +318,13 @@ A gbà àwọn ìkópa tọwọ́tẹsẹ̀! Jọ̀wọ́ ní òmìnira láti fi
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Ìwé-àṣẹ
@@ -352,7 +352,6 @@ Jọ̀wọ́ wo [Ìlànà Ààbò](../../../SECURITY.md) wa fún àwọn àlày�
 - [Ìwé Ìtọ́kasí BIND9](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [Ìforúkọsílẹ̀ OID SNMP](http://www.oid-info.com/)
-- [Wiki Iṣẹ́ Àkànṣe](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Ètò Ọjọ́ Iwájú
 

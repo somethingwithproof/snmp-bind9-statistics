@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -136,13 +136,13 @@ poll_interval = 300
 # Show version
 ./bin/snmp_bind9_stats.pl --version
 
-# Display localized CLI help (supports 45 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
+# Display localized CLI help (supports 48 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
 ./bin/snmp_bind9_stats.pl --lang=de --help
 ```
 
 ### לוקליזציה
 
-שימוש ב-CLI ואבחון יומנים תומכים ב-45 שפות ומיקומים (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) ללא תלויות CPAN חיצוניות באמצעות `SNMP::BIND9::I18n`. פתרון השפה מכבד את `--lang`, ולאחר מכן את `LC_ALL`, `LC_MESSAGES` ו-`LANG`, וחוזר ל-`en` כברירת מחדל. מזהי OID של SNMP, אסימוני פרוטוקול וערכי מדדים מספריים נותרים ללא שינוי בכל השפות.
+שימוש ב-CLI ואבחון יומנים תומכים ב-48 שפות ומיקומים (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) ללא תלויות CPAN חיצוניות באמצעות `SNMP::BIND9::I18n`. פתרון השפה מכבד את `--lang`, ולאחר מכן את `LC_ALL`, `LC_MESSAGES` ו-`LANG`, וחוזר ל-`en` כברירת מחדל. מזהי OID של SNMP, אסימוני פרוטוקול וערכי מדדים מספריים נותרים ללא שינוי בכל השפות.
 
 ### הרצה כשירות
 
@@ -318,13 +318,13 @@ tail -f /var/log/bind9-snmp.log
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 רישיון
@@ -352,7 +352,6 @@ cover -test
 - [תיעוד BIND9](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [רישום SNMP OID](http://www.oid-info.com/)
-- [ויקי הפרויקט](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ מפת דרכים
 

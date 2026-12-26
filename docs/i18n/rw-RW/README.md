@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -136,13 +136,13 @@ poll_interval = 300
 # Show version
 ./bin/snmp_bind9_stats.pl --version
 
-# Display localized CLI help (supports 45 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
+# Display localized CLI help (supports 48 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
 ./bin/snmp_bind9_stats.pl --lang=de --help
 ```
 
 ### Igenandimi
 
-Imikoreshereze ya CLI n'amakuru y'isuzuma mu nyandiko z'imikorere bishyigikira indimi n'uturere 45 (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) nta bindi bikenerwa byo hanze bya CPAN binyuze muri `SNMP::BIND9::I18n`. Guhitamo ururimi gukurikiza `--lang`, hanyuma `LC_ALL`, `LC_MESSAGES`, na `LANG`, bitakunda hagasubirwa kuri `en`. SNMP OIDs, ibimenyetso bya porotokole, n'imibare y'ibipimo ntibihinduka mu ndimi zose.
+Imikoreshereze ya CLI n'amakuru y'isuzuma mu nyandiko z'imikorere bishyigikira indimi n'uturere 48 (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) nta bindi bikenerwa byo hanze bya CPAN binyuze muri `SNMP::BIND9::I18n`. Guhitamo ururimi gukurikiza `--lang`, hanyuma `LC_ALL`, `LC_MESSAGES`, na `LANG`, bitakunda hagasubirwa kuri `en`. SNMP OIDs, ibimenyetso bya porotokole, n'imibare y'ibipimo ntibihinduka mu ndimi zose.
 
 ### Gukora nka serivisi
 
@@ -318,13 +318,13 @@ Umusanzu wawe urakenewe kandi urishimirwa! Ntuzuyaze kohereza Pull Request.
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Uruhushya
@@ -352,7 +352,6 @@ Nyamuneka reba [Politiki y'umutekano](../../../SECURITY.md) ku bisobanuro biramb
 - [Inyandiko za BIND9](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [Urutonde rwa SNMP OID](http://www.oid-info.com/)
-- [Wiki y'umushinga](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Gahunda y'iterambere
 

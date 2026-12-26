@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -136,13 +136,13 @@ poll_interval = 300
 # Show version
 ./bin/snmp_bind9_stats.pl --version
 
-# Display localized CLI help (supports 45 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
+# Display localized CLI help (supports 48 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
 ./bin/snmp_bind9_stats.pl --lang=de --help
 ```
 
 ### Bản địa hóa
 
-Hướng dẫn sử dụng CLI và thông báo chẩn đoán nhật ký hỗ trợ 45 ngôn ngữ địa phương (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) mà không cần phụ thuộc CPAN bên ngoài thông qua `SNMP::BIND9::I18n`. Thứ tự phân giải ưu tiên `--lang`, sau đó đến `LC_ALL`, `LC_MESSAGES` và `LANG`, rồi quay về `en`. Các OID SNMP, token giao thức và giá trị chỉ số dạng số giữ nguyên trên tất cả các ngôn ngữ.
+Hướng dẫn sử dụng CLI và thông báo chẩn đoán nhật ký hỗ trợ 48 ngôn ngữ địa phương (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) mà không cần phụ thuộc CPAN bên ngoài thông qua `SNMP::BIND9::I18n`. Thứ tự phân giải ưu tiên `--lang`, sau đó đến `LC_ALL`, `LC_MESSAGES` và `LANG`, rồi quay về `en`. Các OID SNMP, token giao thức và giá trị chỉ số dạng số giữ nguyên trên tất cả các ngôn ngữ.
 
 ### Chạy dưới dạng dịch vụ
 
@@ -318,13 +318,13 @@ Mọi đóng góp đều được hoan nghênh! Vui lòng gửi Pull Request.
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Giấy phép
@@ -352,7 +352,6 @@ Vui lòng xem [Chính sách bảo mật](../../../SECURITY.md) của chúng tôi
 - [Tài liệu BIND9](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [Cơ quan đăng ký SNMP OID](http://www.oid-info.com/)
-- [Wiki dự án](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Lộ trình
 

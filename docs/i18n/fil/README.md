@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -136,13 +136,13 @@ poll_interval = 300
 # Show version
 ./bin/snmp_bind9_stats.pl --version
 
-# Display localized CLI help (supports 45 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
+# Display localized CLI help (supports 48 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
 ./bin/snmp_bind9_stats.pl --lang=de --help
 ```
 
 ### Lokalisasyon
 
-Sinusuportahan ng paggamit ng CLI at mga log diagnostic ang 45 locale (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) nang walang anumang panlabas na CPAN dependency sa pamamagitan ng `SNMP::BIND9::I18n`. Sinusunod ng resolution ang `--lang`, pagkatapos ay ang `LC_ALL`, `LC_MESSAGES`, at `LANG`, at bumabalik sa `en` kung wala. Ang mga SNMP OID, protocol token, at mga numerical na halaga ng metric ay nananatiling hindi nagbabago sa lahat ng locale.
+Sinusuportahan ng paggamit ng CLI at mga log diagnostic ang 48 locale (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) nang walang anumang panlabas na CPAN dependency sa pamamagitan ng `SNMP::BIND9::I18n`. Sinusunod ng resolution ang `--lang`, pagkatapos ay ang `LC_ALL`, `LC_MESSAGES`, at `LANG`, at bumabalik sa `en` kung wala. Ang mga SNMP OID, protocol token, at mga numerical na halaga ng metric ay nananatiling hindi nagbabago sa lahat ng locale.
 
 ### Pagpapatakbo bilang Service
 
@@ -318,13 +318,13 @@ Malugod na tinatanggap ang mga kontribusyon! Huwag mag-atubiling magsumite ng Pu
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Lisensya
@@ -352,7 +352,6 @@ Pakitingnan ang aming [Patakaran sa Seguridad](../../../SECURITY.md) para sa mga
 - [Dokumentasyon ng BIND9](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [SNMP OID Registry](http://www.oid-info.com/)
-- [Wiki ng Proyekto](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Roadmap
 

@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -136,13 +136,13 @@ poll_interval = 300
 # Show version
 ./bin/snmp_bind9_stats.pl --version
 
-# Display localized CLI help (supports 45 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
+# Display localized CLI help (supports 48 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
 ./bin/snmp_bind9_stats.pl --lang=de --help
 ```
 
 ### உள்ளூர்மயமாக்கல்
 
-CLI பயன்பாடு மற்றும் பதிவு கண்டறிதல் தகவல்கள் `SNMP::BIND9::I18n` வழியாக எந்த வெளிப்புற CPAN சார்புகளும் இல்லாமல் 45 மொழி அமைப்புகளை (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) ஆதரிக்கின்றன. மொழித் தீர்மானம் `--lang`, பின்னர் `LC_ALL`, `LC_MESSAGES` மற்றும் `LANG` ஆகியவற்றைப் பின்பற்றி, இறுதியில் `en` க்குத் திரும்புகிறது. SNMP OIDகள், நெறிமுறை அடையாளங்கள் மற்றும் எண் அளவீட்டு மதிப்புகள் அனைத்து மொழி அமைப்புகளிலும் மாறாமல் இருக்கும்.
+CLI பயன்பாடு மற்றும் பதிவு கண்டறிதல் தகவல்கள் `SNMP::BIND9::I18n` வழியாக எந்த வெளிப்புற CPAN சார்புகளும் இல்லாமல் 48 மொழி அமைப்புகளை (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) ஆதரிக்கின்றன. மொழித் தீர்மானம் `--lang`, பின்னர் `LC_ALL`, `LC_MESSAGES` மற்றும் `LANG` ஆகியவற்றைப் பின்பற்றி, இறுதியில் `en` க்குத் திரும்புகிறது. SNMP OIDகள், நெறிமுறை அடையாளங்கள் மற்றும் எண் அளவீட்டு மதிப்புகள் அனைத்து மொழி அமைப்புகளிலும் மாறாமல் இருக்கும்.
 
 ### சேவையாக இயக்குதல்
 
@@ -318,13 +318,13 @@ tail -f /var/log/bind9-snmp.log
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 உரிமம்
@@ -352,7 +352,6 @@ cover -test
 - [BIND9 ஆவணங்கள்](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [SNMP OID பதிவகம்](http://www.oid-info.com/)
-- [திட்ட விக்கி](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ செயல் திட்டம்
 

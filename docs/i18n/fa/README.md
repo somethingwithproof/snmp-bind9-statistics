@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -136,13 +136,13 @@ poll_interval = 300
 # Show version
 ./bin/snmp_bind9_stats.pl --version
 
-# Display localized CLI help (supports 45 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
+# Display localized CLI help (supports 48 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
 ./bin/snmp_bind9_stats.pl --lang=de --help
 ```
 
 ### بومی‌سازی
 
-راهنمای خط فرمان و پیام‌های عیب‌یابی وقایع از ۴۵ زبان (`en`، `de`، `es`، `fr`، `it`، `pt-BR`، `nl`، `ru`، `uk`، `ja`، `ko`، `zh-CN`، `zh-TW`، `ar`، `hi`، `pl`، `tr`، `sv`، `vi`، `id`، `af-ZA`، `am-ET`، `ar-EG`، `ar-MA`، `fr-MA`، `fr-SN`، `ha-NG`، `ig-NG`، `mg-MG`، `rw-RW`، `so-SO`، `sw-KE`، `xh-ZA`، `yo-NG`، `zu-ZA`، `bn`، `fa`، `he`، `mr`، `ta`، `te`، `th`، `ur`، `ms`، `fil`) بدون هیچ وابستگی خارجی CPAN از طریق `SNMP::BIND9::I18n` پشتیبانی می‌کنند. انتخاب زبان به ترتیب از `--lang`، سپس `LC_ALL`، `LC_MESSAGES` و `LANG` پیروی می‌کند و در صورت نبود به `en` برمی‌گردد. شناسه‌های OID در SNMP، توکن‌های پروتکل و مقادیر عددی معیارها در همه زبان‌ها بدون تغییر باقی می‌مانند.
+راهنمای خط فرمان و پیام‌های عیب‌یابی وقایع از ۴۸ زبان (`en`، `de`، `es`، `fr`، `it`، `pt-BR`، `nl`، `ru`، `uk`، `ja`، `ko`، `zh-CN`، `zh-TW`، `ar`، `hi`، `pl`، `tr`، `sv`، `vi`، `id`، `af-ZA`، `am-ET`، `ar-EG`، `ar-MA`، `fr-MA`، `fr-SN`، `ha-NG`، `ig-NG`، `mg-MG`، `rw-RW`، `so-SO`، `sw-KE`، `xh-ZA`، `yo-NG`، `zu-ZA`، `bn`، `fa`، `he`، `mr`، `ta`، `te`، `th`، `ur`، `ms`، `fil`، `bs`، `hr`، `sr`) بدون هیچ وابستگی خارجی CPAN از طریق `SNMP::BIND9::I18n` پشتیبانی می‌کنند. انتخاب زبان به ترتیب از `--lang`، سپس `LC_ALL`، `LC_MESSAGES` و `LANG` پیروی می‌کند و در صورت نبود به `en` برمی‌گردد. شناسه‌های OID در SNMP، توکن‌های پروتکل و مقادیر عددی معیارها در همه زبان‌ها بدون تغییر باقی می‌مانند.
 
 ### اجرا به‌صورت سرویس
 
@@ -318,13 +318,13 @@ tail -f /var/log/bind9-snmp.log
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 مجوز
@@ -352,7 +352,6 @@ cover -test
 - [مستندات BIND9](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [رجیستری SNMP OID](http://www.oid-info.com/)
-- [ویکی پروژه](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ نقشه راه
 

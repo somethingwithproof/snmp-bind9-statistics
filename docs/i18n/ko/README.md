@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -136,13 +136,13 @@ poll_interval = 300
 # Show version
 ./bin/snmp_bind9_stats.pl --version
 
-# Display localized CLI help (supports 45 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
+# Display localized CLI help (supports 48 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
 ./bin/snmp_bind9_stats.pl --lang=de --help
 ```
 
 ### 다국어 지원
 
-CLI 사용법 및 로그 진단 메시지는 `SNMP::BIND9::I18n`을 통해 외부 CPAN 의존성 없이 45개 로캘(`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`)을 지원합니다. 로캘 결정은 `--lang`, `LC_ALL`, `LC_MESSAGES`, `LANG` 순으로 따르며, 기본값은 `en`입니다. SNMP OID, 프로토콜 토큰 및 숫자 메트릭 값은 모든 로캘에서 동일하게 유지됩니다.
+CLI 사용법 및 로그 진단 메시지는 `SNMP::BIND9::I18n`을 통해 외부 CPAN 의존성 없이 48개 로캘(`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`)을 지원합니다. 로캘 결정은 `--lang`, `LC_ALL`, `LC_MESSAGES`, `LANG` 순으로 따르며, 기본값은 `en`입니다. SNMP OID, 프로토콜 토큰 및 숫자 메트릭 값은 모든 로캘에서 동일하게 유지됩니다.
 
 ### 서비스로 실행
 
@@ -318,13 +318,13 @@ tail -f /var/log/bind9-snmp.log
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 라이선스
@@ -352,7 +352,6 @@ cover -test
 - [BIND9 문서](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [SNMP OID 레지스트리](http://www.oid-info.com/)
-- [프로젝트 위키](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ 로드맵
 

@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -136,13 +136,13 @@ poll_interval = 300
 # Show version
 ./bin/snmp_bind9_stats.pl --version
 
-# Display localized CLI help (supports 45 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
+# Display localized CLI help (supports 48 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
 ./bin/snmp_bind9_stats.pl --lang=de --help
 ```
 
 ### Fandikana sy fampifanarahana amin'ny fiteny
 
-Ny torolalana fampiasana CLI sy ny fanadihadiana an-tsoratra (log) dia manohana fiteny sy faritra 45 (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) tsy misy fiankinan-doha CPAN ivelany amin'ny alalan'ny `SNMP::BIND9::I18n`. Ny famahana ny fiteny dia manaja ny `--lang`, avy eo `LC_ALL`, `LC_MESSAGES`, ary `LANG`, ary miverina amin'ny `en` raha tsy hita. Ny SNMP OID, ny marika protocole, ary ny sanda isa amin'ny metrika dia tsy miova amin'ny fiteny rehetra.
+Ny torolalana fampiasana CLI sy ny fanadihadiana an-tsoratra (log) dia manohana fiteny sy faritra 48 (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) tsy misy fiankinan-doha CPAN ivelany amin'ny alalan'ny `SNMP::BIND9::I18n`. Ny famahana ny fiteny dia manaja ny `--lang`, avy eo `LC_ALL`, `LC_MESSAGES`, ary `LANG`, ary miverina amin'ny `en` raha tsy hita. Ny SNMP OID, ny marika protocole, ary ny sanda isa amin'ny metrika dia tsy miova amin'ny fiteny rehetra.
 
 ### Fampandehanana ho toy ny serivisy
 
@@ -318,13 +318,13 @@ Raisina an-tanan-droa ny fandraisana anjara! Aza misalasala mandefa Pull Request
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Lisansa
@@ -352,7 +352,6 @@ Jereo azafady ny [Politikan'ny Fiarovana](../../../SECURITY.md) ho an'ny antsipi
 - [Torolalana BIND9](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [Rejistra SNMP OID](http://www.oid-info.com/)
-- [Wiki an'ny tetikasa](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Tondrozotra
 

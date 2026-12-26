@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -136,13 +136,13 @@ poll_interval = 300
 # Show version
 ./bin/snmp_bind9_stats.pl --version
 
-# Display localized CLI help (supports 45 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
+# Display localized CLI help (supports 48 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
 ./bin/snmp_bind9_stats.pl --lang=de --help
 ```
 
 ### Yerelleştirme
 
-CLI kullanımı ve günlük tanılama iletileri, `SNMP::BIND9::I18n` aracılığıyla sıfır harici CPAN bağımlılığı ile 45 yerel ayarı (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) destekler. Çözümleme `--lang`, ardından `LC_ALL`, `LC_MESSAGES` ve `LANG` değişkenlerini dikkate alır ve `en` diline geri döner. SNMP OID'leri, protokol belirteçleri ve sayısal metrik değerleri tüm yerel ayarlarda değişmeden kalır.
+CLI kullanımı ve günlük tanılama iletileri, `SNMP::BIND9::I18n` aracılığıyla sıfır harici CPAN bağımlılığı ile 48 yerel ayarı (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) destekler. Çözümleme `--lang`, ardından `LC_ALL`, `LC_MESSAGES` ve `LANG` değişkenlerini dikkate alır ve `en` diline geri döner. SNMP OID'leri, protokol belirteçleri ve sayısal metrik değerleri tüm yerel ayarlarda değişmeden kalır.
 
 ### Servis Olarak Çalıştırma
 
@@ -318,13 +318,13 @@ Katkılarınızı bekliyoruz! Lütfen bir Pull Request göndermekten çekinmeyin
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Lisans
@@ -352,7 +352,6 @@ Güvenlik açıklarını bildirmeyle ilgili ayrıntılar için lütfen [Güvenli
 - [BIND9 Dokümantasyonu](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [SNMP OID Kayıt Defteri](http://www.oid-info.com/)
-- [Proje Wikisi](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Yol Haritası
 

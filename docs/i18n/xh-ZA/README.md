@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -136,13 +136,13 @@ poll_interval = 300
 # Show version
 ./bin/snmp_bind9_stats.pl --version
 
-# Display localized CLI help (supports 45 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
+# Display localized CLI help (supports 48 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
 ./bin/snmp_bind9_stats.pl --lang=de --help
 ```
 
 ### Iilwimi noGuqulelo
 
-Usetyenziso lwe-CLI kunye nokuxilonga kwengxelo kuxhasa iilwimi ezingama-45 (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) ngaphandle kwezixhomekeko zangaphandle ze-CPAN nge-`SNMP::BIND9::I18n`. Ukukhethwa kolwimi kuhlonipha u-`--lang`, emva koko u-`LC_ALL`, `LC_MESSAGES`, kunye no-`LANG`, kubuyele ku-`en` xa zingekho. Ii-OID ze-SNMP, iithokheni zeprotokholi, kunye namaxabiso amanani eemetrikhi zihlala zingatshintshanga kuzo zonke iilwimi.
+Usetyenziso lwe-CLI kunye nokuxilonga kwengxelo kuxhasa iilwimi ezingama-48 (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) ngaphandle kwezixhomekeko zangaphandle ze-CPAN nge-`SNMP::BIND9::I18n`. Ukukhethwa kolwimi kuhlonipha u-`--lang`, emva koko u-`LC_ALL`, `LC_MESSAGES`, kunye no-`LANG`, kubuyele ku-`en` xa zingekho. Ii-OID ze-SNMP, iithokheni zeprotokholi, kunye namaxabiso amanani eemetrikhi zihlala zingatshintshanga kuzo zonke iilwimi.
 
 ### Ukuqhuba njengeNkonzo
 
@@ -318,13 +318,13 @@ Amagalelo amkelekile! Nceda ukhululeke ukuthumela i-Pull Request.
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Ilayisensi
@@ -352,7 +352,6 @@ Nceda ujonge u-[Mgaqo-nkqubo woKhuseleko](../../../SECURITY.md) wethu ngeenkcuka
 - [Uxwebhu lwe-BIND9](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [Irejista ye-SNMP OID](http://www.oid-info.com/)
-- [I-Wiki yeProjekthi](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Isicwangciso seNdlela
 

@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -136,13 +136,13 @@ poll_interval = 300
 # Show version
 ./bin/snmp_bind9_stats.pl --version
 
-# Display localized CLI help (supports 45 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
+# Display localized CLI help (supports 48 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
 ./bin/snmp_bind9_stats.pl --lang=de --help
 ```
 
 ### లోకలైజేషన్
 
-CLI వినియోగం మరియు లాగ్ డయాగ్నస్టిక్స్ `SNMP::BIND9::I18n` ద్వారా ఎటువంటి బాహ్య CPAN డిపెండెన్సీలు లేకుండా 45 లోకేల్‌లకు (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) మద్దతు ఇస్తాయి. రిజల్యూషన్ `--lang`, ఆపై `LC_ALL`, `LC_MESSAGES`, మరియు `LANG` ని పాటించి, `en` కి ఫాల్‌బ్యాక్ అవుతుంది. SNMP OIDలు, ప్రోటోకాల్ టోకెన్లు మరియు సంఖ్యా మెట్రిక్ విలువలు అన్ని లోకేల్‌లలో మారకుండా ఉంటాయి.
+CLI వినియోగం మరియు లాగ్ డయాగ్నస్టిక్స్ `SNMP::BIND9::I18n` ద్వారా ఎటువంటి బాహ్య CPAN డిపెండెన్సీలు లేకుండా 48 లోకేల్‌లకు (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) మద్దతు ఇస్తాయి. రిజల్యూషన్ `--lang`, ఆపై `LC_ALL`, `LC_MESSAGES`, మరియు `LANG` ని పాటించి, `en` కి ఫాల్‌బ్యాక్ అవుతుంది. SNMP OIDలు, ప్రోటోకాల్ టోకెన్లు మరియు సంఖ్యా మెట్రిక్ విలువలు అన్ని లోకేల్‌లలో మారకుండా ఉంటాయి.
 
 ### సర్వీస్‌గా నడపడం
 
@@ -318,13 +318,13 @@ tail -f /var/log/bind9-snmp.log
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 లైసెన్స్
@@ -352,7 +352,6 @@ cover -test
 - [BIND9 డాక్యుమెంటేషన్](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [SNMP OID రిజిస్ట్రీ](http://www.oid-info.com/)
-- [ప్రాజెక్ట్ Wiki](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ రోడ్‌మ్యాప్
 

@@ -93,7 +93,7 @@ chmod +x bin/snmp_bind9_stats.pl
 ```bash
 perl Makefile.PL
 make
-make test
+prove -r t
 sudo make install
 ```
 
@@ -136,13 +136,13 @@ poll_interval = 300
 # Show version
 ./bin/snmp_bind9_stats.pl --version
 
-# Display localized CLI help (supports 45 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
+# Display localized CLI help (supports 48 locales via --lang or LC_ALL/LC_MESSAGES/LANG)
 ./bin/snmp_bind9_stats.pl --lang=de --help
 ```
 
 ### Deegaamaynta Luqadaha
 
-Isticmaalka CLI iyo baaritaannada diiwaanka waxay taageeraan 45 luqadood (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`) iyada oo aan lahayn wax ku-tiirsanaan CPAN dibadda ah iyada oo loo marayo `SNMP::BIND9::I18n`. Go'aaminta luqaddu waxay tixgelisaa `--lang`, ka dibna `LC_ALL`, `LC_MESSAGES`, iyo `LANG`, iyada oo ugu dambayn ku laabata `en`. SNMP OID-yada, calaamadaha borotokoolka, iyo qiimayaasha tirada ee cabbirrada isma beddelaan dhammaan luqadaha.
+Isticmaalka CLI iyo baaritaannada diiwaanka waxay taageeraan 48 luqadood (`en`, `de`, `es`, `fr`, `it`, `pt-BR`, `nl`, `ru`, `uk`, `ja`, `ko`, `zh-CN`, `zh-TW`, `ar`, `hi`, `pl`, `tr`, `sv`, `vi`, `id`, `af-ZA`, `am-ET`, `ar-EG`, `ar-MA`, `fr-MA`, `fr-SN`, `ha-NG`, `ig-NG`, `mg-MG`, `rw-RW`, `so-SO`, `sw-KE`, `xh-ZA`, `yo-NG`, `zu-ZA`, `bn`, `fa`, `he`, `mr`, `ta`, `te`, `th`, `ur`, `ms`, `fil`, `bs`, `hr`, `sr`) iyada oo aan lahayn wax ku-tiirsanaan CPAN dibadda ah iyada oo loo marayo `SNMP::BIND9::I18n`. Go'aaminta luqaddu waxay tixgelisaa `--lang`, ka dibna `LC_ALL`, `LC_MESSAGES`, iyo `LANG`, iyada oo ugu dambayn ku laabata `en`. SNMP OID-yada, calaamadaha borotokoolka, iyo qiimayaasha tirada ee cabbirrada isma beddelaan dhammaan luqadaha.
 
 ### U-shaqaysiinta sida Adeeg
 
@@ -318,13 +318,13 @@ Ka-qaybqaadashada waa la soo dhawaynayaa! Fadlan xor u noqo inaad soo gudbiso Pu
 
 ```bash
 # Install development dependencies
-cpanm Test::More Test::Pod Test::Pod::Coverage
+cpanm Test::More Test::Pod Test::Pod::Coverage Devel::Cover
 
 # Run full test suite
-make test
+prove -r t
 
 # Check code coverage
-cover -test
+cover -delete && PERL5OPT=-MDevel::Cover prove -r t && cover
 ```
 
 ## 📄 Shatiga
@@ -352,7 +352,6 @@ Fadlan eeg [Siyaasaddayada Amniga](../../../SECURITY.md) si aad u hesho faahfaah
 - [Dukumeentiga BIND9](https://bind9.readthedocs.io/)
 - [snmpd.conf(5), pass_persist](http://www.net-snmp.org/docs/man/snmpd.conf.html)
 - [Diiwaanka SNMP OID](http://www.oid-info.com/)
-- [Wiki-ga Mashruuca](https://github.com/somethingwithproof/snmp-bind9-statistics/wiki)
 
 ## 🗺️ Qorshaha Mustaqbalka
 
